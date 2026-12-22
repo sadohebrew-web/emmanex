@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EMMANEX Admin Login</title><meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23652CEB'/><path d='M10 8h13v4h-9v2h8v4h-8v2h9v4H10z' fill='white'/></svg>">
+<style>
+:root{--bg:#07070d;--sf:#0d0d17;--cd:#12121f;--bd:#ffffff14;--tx:#f1f1fa;--mu:#8e8ca8;--in:#181830;--hi:#1a1840;--ok:#22c55e;--wa:#f59e0b;--bad:#ef4444;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:13px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:hidden}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:8px;padding:7px 12px;color:#fff;background:linear-gradient(90deg,#652ceb,#246bfd)}
+button:disabled{opacity:.45}button.a{background:var(--in);border:1px solid var(--bd);color:var(--tx)}button.d{background:#ef444426;color:#ff9a9a}button.g{background:none;padding:7px}
+input,select{font:inherit;width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--in);color:var(--tx)}
+input:focus,select:focus{outline:2px solid #652ceb}
+label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:600;color:var(--mu)}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.sd{position:sticky;top:0;height:100vh;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:16px 10px;overflow-y:auto}
+.lg{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:2px;padding:2px 8px 14px}
+.lg b{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#652ceb,#246bfd);letter-spacing:0}
+.lg i{font-style:normal;font-size:10px;letter-spacing:.12em;color:#8fb3ff;border:1px solid #246bfd66;border-radius:99px;padding:0 7px}
+.sd nav{display:flex;flex-direction:column;gap:2px;flex:1}
+.sd nav a{padding:8px 12px;border-radius:8px;color:var(--mu);text-decoration:none;font-weight:600;cursor:pointer}
+.sd nav a:hover{background:var(--hi);color:var(--tx)}.sd nav a.on{background:var(--hi);color:#fff;box-shadow:inset 3px 0 #246bfd}
+.sd nav a.out{color:#ff9a9a;margin-top:8px}
+.tp{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;height:54px;padding:0 22px;background:var(--bg);border-bottom:1px solid var(--bd)}
+.tp h1{font-size:16px;flex:1}.bg{display:none}
+.vw{padding:22px;display:flex;flex-direction:column;gap:18px;max-width:1280px}
+.cd{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.gr{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.st span{color:var(--mu);font-size:12px}.st h2{font-size:22px}.st small{color:var(--mu)}
+.rw{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}
+th{text-align:left;color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--bd);vertical-align:middle}
+.ch{display:flex;align-items:flex-end;gap:3px;height:120px}.ch i{flex:1;min-width:3px;background:linear-gradient(#246bfd,#652ceb);border-radius:3px 3px 0 0}
+.pl{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:600;background:#652ceb2e;color:#b9a4ff}
+.pl.ok{background:#22c55e22;color:var(--ok)}.pl.wa{background:#f59e0b22;color:var(--wa)}.pl.bad{background:#ef444422;color:var(--bad)}
+.mu{color:var(--mu)}.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.ms{padding:30px;text-align:center;color:var(--mu)}
+.tt{position:fixed;right:14px;bottom:14px;z-index:50;background:var(--cd);border:1px solid var(--bd);border-left:4px solid #652ceb;padding:11px 14px;border-radius:10px;max-width:min(360px,92vw)}.tt.bad{border-left-color:var(--bad)}.tt.ok{border-left-color:var(--ok)}
+.md{position:fixed;inset:0;z-index:40;background:#000a;display:grid;place-items:center;padding:14px}
+.sk{height:70px;border-radius:14px;background:var(--cd);animation:p 1s infinite alternate}@keyframes p{to{opacity:.4}}
+.scrim{display:none}
+@media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}.sd{position:fixed;z-index:20;left:0;top:0;width:260px;max-width:85vw;transform:translateX(-100%);transition:transform .2s}.sd.open{transform:none}.scrim.open{display:block;position:fixed;inset:0;z-index:15;background:#0009}.bg{display:inline-block}.vw{padding:14px}.tp{padding:0 12px}}
+.lw{min-height:100vh;display:grid;place-items:center;padding:16px}.lw .cd{width:min(400px,100%);padding:26px;gap:14px}
+.lw input{font-size:16px}.lw .ck{flex-direction:row;align-items:center;gap:8px}.lw .ck input{width:auto}
+.er{color:#ff9a9a;background:#ef44441f;border-radius:8px;padding:8px 10px}a{color:var(--mu)}
+</style>
+</head>
+<body><main class="lw"><form class="cd" id="lf"><div class="lg" style="padding:0"><b>E</b>EMMANEX<i>ADMIN</i></div><div><h2>Owner admin sign in</h2><span class="mu">Authorised administrators only.</span></div><div class="er" id="le" role="alert" hidden></div><label>Email or username<input name="who" required autocomplete="username" autocapitalize="none"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><label class="ck"><input name="remember" type="checkbox" checked> Keep me signed in</label><button id="go">Sign in</button><a href="./">← Back to store</a></form></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+const form=document.getElementById("lf"),btn=document.getElementById("go"),box=document.getElementById("le");
+const fail=m=>{box.textContent=m;box.hidden=false};
+if(!window.supabase){btn.disabled=true;fail("Could not load a required file. Check your connection and refresh.")}
+else{
+const U="https://vfgmvejkxhmtjfniwiat.supabase.co",K="sb_publishable_0rlCvlBy61JdFRFjAN-_Vw_71jI4K9i";
+const rem=()=>localStorage.getItem("emx-admin-remember")!=="0";
+const store={getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k),setItem:(k,v)=>{const a=rem()?localStorage:sessionStorage,b=rem()?sessionStorage:localStorage;a.setItem(k,v);b.removeItem(k)},removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}};
+const sb=supabase.createClient(U,K,{auth:{storage:store,storageKey:"emx-admin-auth",persistSession:true,autoRefreshToken:true}});
+const busy=on=>{btn.disabled=on;btn.textContent=on?"Please wait…":"Sign in"};
+// Opens the dashboard only when the signed-in user is listed in admin_roles
+async function enter(userId){
+  const r=await sb.from("admin_roles").select("id").eq("user_id",userId);
+  if(r.error)throw new Error("Could not check admin access: "+r.error.message);
+  if(!r.data.length){await sb.auth.signOut({scope:"local"});throw new Error("Access denied. This account is not an authorised admin.")}
+  location.replace("admin.html");
+}
+form.addEventListener("submit",async e=>{
+  e.preventDefault();box.hidden=true;busy(true);
+  const v=Object.fromEntries(new FormData(form));
+  try{
+    localStorage.setItem("emx-admin-remember",v.remember?"1":"0");
+    let email=v.who.trim();
+    if(!email.includes("@")){
+      const{data,error}=await sb.rpc("email_for_login",{p_username:email,p_password:v.password});
+      if(error)throw new Error("Username sign-in is unavailable. Use your email.");
+      if(!data)throw new Error("Wrong username or password.");
+      email=data;
+    }
+    const{data,error}=await sb.auth.signInWithPassword({email,password:v.password});
+    if(error)throw new Error(error.message==="Invalid login credentials"?"Wrong email or password.":error.message);
+    await enter(data.user.id);
+  }catch(err){fail(err.message);busy(false)}
+});
+(async()=>{
+  if(new URLSearchParams(location.search).has("denied"))fail("Access denied. This account is not an authorised admin.");
+  busy(true);
+  try{const{data:{session}}=await sb.auth.getSession();if(session)return await enter(session.user.id)}
+  catch(err){fail(err.message)}
+  busy(false);
+})();
+}
+</script>
+</body>
+</html>

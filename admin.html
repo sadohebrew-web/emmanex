@@ -65,9 +65,9 @@ const PAGES=["Overview","Customers","Orders","Products","Categories","Inventory"
 
 /* ---------- guard + load ---------- */
 async function start(){
-  const{data:{session}}=await sb.auth.getSession();if(!session)return location.replace("login/index.html");
+  const{data:{session}}=await sb.auth.getSession();if(!session)return location.replace("admin-login.html");
   const r=await sb.from("admin_roles").select("id").eq("user_id",session.user.id);
-  if(r.error||!r.data.length){await sb.auth.signOut();return location.replace("login/index.html?denied=1")}
+  if(r.error||!r.data.length){await sb.auth.signOut();return location.replace("admin-login.html?denied=1")}
   S.me=session.user;await reload(true);
 }
 async function reload(first){
@@ -180,7 +180,7 @@ document.addEventListener("submit",e=>{const t=e.target.dataset.form;if(!t)retur
    banner:async()=>g(sb.from("promotional_banners").insert({title:v.title.trim(),image:await up("promotional-banners",file,"banners"),active:true})),
    settings:()=>g(sb.from("site_settings").update(v).eq("id",S.D.st.id))
   };run(F[t],"Saved").then(ok=>ok&&t!=="settings"&&f.reset())});
-sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")location.replace("login/index.html")});
+sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")location.replace("admin-login.html")});
 start();
 </script>
 </body>
