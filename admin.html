@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EMMANEX Admin</title><meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23652CEB'/><path d='M10 8h13v4h-9v2h8v4h-8v2h9v4H10z' fill='white'/></svg>">
+<style>
+:root{--bg:#07070d;--sf:#0d0d17;--cd:#12121f;--bd:#ffffff14;--tx:#f1f1fa;--mu:#8e8ca8;--in:#181830;--hi:#1a1840;--ok:#22c55e;--wa:#f59e0b;--bad:#ef4444;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:13px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:hidden}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:8px;padding:7px 12px;color:#fff;background:linear-gradient(90deg,#652ceb,#246bfd)}
+button:disabled{opacity:.45}button.a{background:var(--in);border:1px solid var(--bd);color:var(--tx)}button.d{background:#ef444426;color:#ff9a9a}button.g{background:none;padding:7px}
+input,select{font:inherit;width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--in);color:var(--tx)}
+input:focus,select:focus{outline:2px solid #652ceb}
+label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:600;color:var(--mu)}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.sd{position:sticky;top:0;height:100vh;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:16px 10px;overflow-y:auto}
+.lg{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:2px;padding:2px 8px 14px}
+.lg b{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#652ceb,#246bfd);letter-spacing:0}
+.lg i{font-style:normal;font-size:10px;letter-spacing:.12em;color:#8fb3ff;border:1px solid #246bfd66;border-radius:99px;padding:0 7px}
+.sd nav{display:flex;flex-direction:column;gap:2px;flex:1}
+.sd nav a{padding:8px 12px;border-radius:8px;color:var(--mu);text-decoration:none;font-weight:600;cursor:pointer}
+.sd nav a:hover{background:var(--hi);color:var(--tx)}.sd nav a.on{background:var(--hi);color:#fff;box-shadow:inset 3px 0 #246bfd}
+.sd nav a.out{color:#ff9a9a;margin-top:8px}
+.tp{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;height:54px;padding:0 22px;background:var(--bg);border-bottom:1px solid var(--bd)}
+.tp h1{font-size:16px;flex:1}.bg{display:none}
+.vw{padding:22px;display:flex;flex-direction:column;gap:18px;max-width:1280px}
+.cd{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.gr{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.st span{color:var(--mu);font-size:12px}.st h2{font-size:22px}.st small{color:var(--mu)}
+.rw{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}
+th{text-align:left;color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--bd);vertical-align:middle}
+.ch{display:flex;align-items:flex-end;gap:3px;height:120px}.ch i{flex:1;min-width:3px;background:linear-gradient(#246bfd,#652ceb);border-radius:3px 3px 0 0}
+.pl{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:600;background:#652ceb2e;color:#b9a4ff}
+.pl.ok{background:#22c55e22;color:var(--ok)}.pl.wa{background:#f59e0b22;color:var(--wa)}.pl.bad{background:#ef444422;color:var(--bad)}
+.mu{color:var(--mu)}.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.ms{padding:30px;text-align:center;color:var(--mu)}
+.tt{position:fixed;right:14px;bottom:14px;z-index:50;background:var(--cd);border:1px solid var(--bd);border-left:4px solid #652ceb;padding:11px 14px;border-radius:10px;max-width:min(360px,92vw)}.tt.bad{border-left-color:var(--bad)}.tt.ok{border-left-color:var(--ok)}
+.md{position:fixed;inset:0;z-index:40;background:#000a;display:grid;place-items:center;padding:14px}
+.sk{height:70px;border-radius:14px;background:var(--cd);animation:p 1s infinite alternate}@keyframes p{to{opacity:.4}}
+.scrim{display:none}
+@media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}.sd{position:fixed;z-index:20;left:0;top:0;width:260px;max-width:85vw;transform:translateX(-100%);transition:transform .2s}.sd.open{transform:none}.scrim.open{display:block;position:fixed;inset:0;z-index:15;background:#0009}.bg{display:inline-block}.vw{padding:14px}.tp{padding:0 12px}}
+</style>
+</head>
+<body><div id="app"><div class="vw"><div class="sk"></div><div class="sk"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+const U="https://vfgmvejkxhmtjfniwiat.supabase.co",K="sb_publishable_0rlCvlBy61JdFRFjAN-_Vw_71jI4K9i";
+const rem=()=>localStorage.getItem("emx-admin-remember")!=="0";
+const store={getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k),setItem:(k,v)=>{const a=rem()?localStorage:sessionStorage,b=rem()?sessionStorage:localStorage;a.setItem(k,v);b.removeItem(k)},removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}};
+const sb=supabase.createClient(U,K,{auth:{storage:store,storageKey:"emx-admin-auth",persistSession:true,autoRefreshToken:true}});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const N=n=>"₦"+Number(n||0).toLocaleString("en-NG"),dy=d=>d?new Date(d).toISOString().slice(0,10):"—",sum=(a,f)=>a.reduce((s,x)=>s+Number(f(x)||0),0);
+const g=async p=>{const{data,error}=await p;if(error)throw new Error(error.message);return data};
+const opt=p=>p.then(r=>r.error?[]:r.data);
+function toast(m,k=""){const t=document.createElement("div");t.className="tt "+k;t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),4200)}
+function modal(h){$("#md")?.remove();const m=document.createElement("div");m.className="md";m.id="md";m.innerHTML=`<div class="cd" style="width:min(460px,100%)">${h}<button class="a" data-a="x">Close</button></div>`;m.onclick=e=>{if(e.target===m)m.remove()};document.body.append(m)}
+const S={me:null,D:null,page:"Overview",busy:false};const TB={};
+const PAGES=["Overview","Customers","Orders","Products","Categories","Inventory","Wallet Management","Pending Deposits","Transactions","Financial Analytics","Support Tickets","Disputes","Promotions and Banners","Reports","Activity Logs","Platform Settings"];
+
+/* ---------- guard + load ---------- */
+async function start(){
+  const{data:{session}}=await sb.auth.getSession();if(!session)return location.replace("login/index.html");
+  const r=await sb.from("admin_roles").select("id").eq("user_id",session.user.id);
+  if(r.error||!r.data.length){await sb.auth.signOut();return location.replace("login/index.html?denied=1")}
+  S.me=session.user;await reload(true);
+}
+async function reload(first){
+  try{
+    const[pr,us,wa,or,de,tx,pd,ct,lg,tk,st,bn,ds]=await Promise.all([g(sb.from("profiles").select("*")),g(sb.rpc("admin_users")),g(sb.from("wallets").select("*")),g(sb.from("orders").select("*, order_items(*)").order("created_at",{ascending:false}).limit(2000)),g(sb.from("wallet_deposits").select("*").order("created_at",{ascending:false}).limit(2000)),g(sb.from("wallet_transactions").select("*").order("created_at",{ascending:false}).limit(2000)),g(sb.from("products").select("*, categories(name)").order("created_at",{ascending:false})),g(sb.from("categories").select("*").order("name")),g(sb.from("admin_audit_logs").select("*").order("created_at",{ascending:false}).limit(500)),g(sb.from("support_tickets").select("*").order("created_at",{ascending:false})),g(sb.from("site_settings").select("*").maybeSingle()),opt(sb.from("promotional_banners").select("*").order("created_at",{ascending:false})),opt(sb.from("disputes").select("*").order("created_at",{ascending:false}))]);
+    S.D={pr,us,wa,or,de,tx,pd,ct,lg,tk,st,bn,ds};
+    if(first)shell();route();
+  }catch(e){if(first)$("#app").innerHTML=`<div class="vw"><div class="cd">Could not load admin data: ${esc(e.message)}<button data-a="refresh">Retry</button></div></div>`;else toast(e.message,"bad")}
+}
+async function run(fn,msg){if(S.busy)return false;S.busy=true;try{await fn();await reload();if(msg)toast(msg,"ok");return true}catch(e){toast(e.message,"bad");return false}finally{S.busy=false}}
+
+/* ---------- derived data ---------- */
+function X(){
+  const D=S.D,nm=Object.fromEntries(D.pr.map(p=>[p.id,p.full_name||p.username])),us=Object.fromEntries(D.us.map(u=>[u.id,u])),wal=Object.fromEntries(D.wa.map(w=>[w.user_id,Number(w.balance)])),pm=Object.fromEntries(D.pd.map(p=>[p.id,p]));
+  const live=D.or.filter(o=>o.status!=="refunded"),done=D.or.filter(o=>o.status==="completed"),cust=D.pr.filter(p=>p.id!==S.me.id);
+  const now=Date.now(),recent=d=>d&&now-new Date(d)<30*864e5;
+  const C=cust.map(p=>{const u=us[p.id]||{},os=live.filter(o=>o.user_id===p.id);return{id:p.id,name:p.full_name,username:p.username,email:u.email,joined:dy(p.created_at),"last login":dy(u.last_sign_in_at),status:p.suspended?"suspended":"active",balance:N(wal[p.id]),orders:os.length,spent:N(sum(os,o=>o.total)),_a:recent(u.last_sign_in_at),_s:p.suspended,_c:p.created_at}});
+  const best={},catq={};live.flatMap(o=>o.order_items).forEach(i=>{best[i.name]=(best[i.name]||0)+i.quantity;const c=pm[i.product_id]?.categories?.name||"Other";catq[c]=(catq[c]||0)+i.quantity});
+  return{nm,us,wal,pm,live,done,cust,C,best,catq,pend:D.de.filter(d=>d.status==="pending"),appr:D.de.filter(d=>d.status==="approved")};
+}
+const pill=(t,k="")=>`<span class="pl ${k}">${esc(t)}</span>`;
+const stK=s=>({completed:"ok",approved:"ok",active:"ok",resolved:"ok",paid:"wa",processing:"wa",pending:"wa",open:"wa",refunded:"bad",rejected:"bad",suspended:"bad"}[s]||"");
+
+/* ---------- table helper (search + status filter) ---------- */
+function tbl(id,cols,rows,act,title){
+  TB[id]={cols,rows,act,q:"",f:""};const sts=[...new Set(rows.map(r=>r.status).filter(Boolean))];
+  return `<div class="cd">${title?`<b>${title}</b>`:""}<div class="fm"><input data-q="${id}" placeholder="Search…">${sts.length?`<select data-f="${id}"><option value="">All statuses</option>${sts.map(s=>`<option>${esc(s)}</option>`).join("")}</select>`:""}</div><div class="sc" id="tb-${id}">${body(id)}</div></div>`;
+}
+function body(id){
+  const t=TB[id],q=t.q.toLowerCase(),rs=t.rows.filter(r=>(!t.f||r.status===t.f)&&(!q||JSON.stringify(Object.values(r)).toLowerCase().includes(q)));
+  if(!rs.length)return `<div class="ms">${t.rows.length?"No matching records.":"No records yet."}</div>`;
+  return `<table><thead><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join("")}${t.act?"<th></th>":""}</tr></thead><tbody>${rs.slice(0,200).map(r=>`<tr>${t.cols.map(c=>`<td>${c==="status"?pill(r[c],stK(r[c])):esc(r[c])}</td>`).join("")}${t.act?`<td><div class="rw" style="justify-content:flex-start">${t.act(r)}</div></td>`:""}</tr>`).join("")}</tbody></table>${rs.length>200?`<div class="mu">Showing 200 of ${rs.length}. Search to narrow; Reports exports everything.</div>`:""}`;
+}
+const stat=(a,b,c="")=>`<div class="cd st"><span>${a}</span><h2>${b}</h2>${c?`<small>${c}</small>`:""}</div>`;
+const bars=(m)=>{const k=Object.keys(m).sort(),mx=Math.max(1,...Object.values(m));return k.length?`<div class="ch">${k.map(x=>`<i title="${x}: ${N(m[x])}" style="height:${Math.max(3,m[x]/mx*100)}%"></i>`).join("")}</div>`:'<div class="ms">No data in this period.</div>'};
+const daily=(rows,f,days=30)=>{const m={};for(let i=days-1;i>=0;i--)m[dy(Date.now()-i*864e5)]=0;rows.forEach(r=>{const d=dy(r.created_at);if(d in m)m[d]+=f(r)});return m};
+const list=(m,fm=x=>x)=>Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>`<div class="rw"><span>${esc(k)}</span><b>${fm(v)}</b></div>`).join("")||'<div class="ms">No sales yet.</div>';
+const csv=(name,rows)=>{if(!rows.length)return toast("Nothing to export","bad");const c=Object.keys(rows[0]).filter(k=>k[0]!=="_"),q=v=>'"'+String(v??"").replace(/"/g,'""')+'"',b=new Blob([[c.join(","),...rows.map(r=>c.map(k=>q(r[k])).join(","))].join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name+".csv";a.click()};
+
+/* ---------- pages ---------- */
+const P={
+Overview(x){const D=S.D,t=dy(Date.now()),w=d=>Date.now()-new Date(d)<7*864e5;
+ const od=(o)=>({id:o.id.slice(0,8),customer:x.nm[o.user_id],items:o.order_items.map(i=>i.name+" × "+i.quantity).join(", "),amount:N(o.total),date:dy(o.created_at),status:o.status});
+ return `<h3>Customers</h3><div class="gr">${stat("Registered customers",x.cust.length)}${stat("Active (30 days)",x.C.filter(c=>c._a).length)}${stat("New (7 days)",x.C.filter(c=>w(c._c)).length)}${stat("Suspended",x.C.filter(c=>c._s).length)}</div>
+ <h3>Orders and completed sales</h3><div class="gr">${stat("Total orders",D.or.length)}${stat("Orders today",D.or.filter(o=>dy(o.created_at)===t).length)}${stat("Completed orders",x.done.length)}${stat("Pending orders",D.or.filter(o=>["paid","processing"].includes(o.status)).length)}${stat("Completed sales",N(sum(x.done,o=>o.total)),"Orders marked completed")}</div>
+ <h3>Wallet money (not sales)</h3><div class="gr">${stat("Approved deposits",N(sum(x.appr,d=>d.amount)),"Money customers added")}${stat("Pending deposits",N(sum(x.pend,d=>d.amount)),x.pend.length+" awaiting review")}${stat("Customer wallet balances",N(sum(D.wa,w=>w.balance)),"Owed to customers")}${stat("Support requests",D.tk.filter(k=>k.status!=="closed").length,"Not closed")}</div>
+ <div class="gr g2"><div class="cd"><b>Completed sales, last 30 days</b>${bars(daily(x.done,o=>Number(o.total)))}</div><div class="cd"><b>Best-selling products</b>${list(x.best,v=>v+" sold")}</div><div class="cd"><b>Most purchased categories</b>${list(x.catq,v=>v+" items")}</div></div>
+ <div class="gr g2">${tbl("rc",["name","email","joined"],x.C.slice().sort((a,b)=>new Date(b._c)-new Date(a._c)).slice(0,6),0,"Recent registrations")}${tbl("rp",["customer","items","amount","status"],D.or.slice(0,6).map(od),0,"Recent purchases")}${tbl("rt",["customer","type","amount","date"],D.tx.slice(0,6).map(t=>({customer:x.nm[t.user_id],type:t.kind,amount:N(t.amount),date:dy(t.created_at)})),0,"Recent transactions")}</div>`},
+Customers(x){return tbl("cu",["name","username","email","joined","last login","status","balance","orders","spent"],x.C,r=>`<button class="${r._s?"a":"d"}" data-a="susp" data-id="${r.id}" data-on="${r._s?0:1}">${r._s?"Reactivate":"Suspend"}</button>`)},
+Orders(x){const rows=S.D.or.map(o=>({id:o.id,customer:x.nm[o.user_id],items:o.order_items.map(i=>i.name+" × "+i.quantity).join(", "),amount:N(o.total),date:dy(o.created_at),payment:o.status==="refunded"?"refunded to wallet":"paid by wallet",status:o.status}));
+ return tbl("or",["id","customer","items","amount","date","payment","status"],rows,r=>r.status==="refunded"?"":`<select data-os="${r.id}">${["paid","processing","completed","refunded"].map(s=>`<option ${s===r.status?"selected":""} ${s==="paid"?"disabled":""}>${s}</option>`).join("")}</select>`)},
+Products(x){const D=S.D;return `<form class="cd" data-form="product"><b>Add product</b><div class="fm"><label>Name<input name="name" required></label><label>Category<select name="cat" required>${D.ct.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></label><label>Price (₦)<input name="price" type="number" min="1" step="0.01" required></label><label>Stock<input name="stock" type="number" min="0" required></label><label>Image<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label></div><label>Description<input name="description" required></label><label>Features (separate with ;)<input name="features"></label><label style="flex-direction:row;gap:8px"><input name="featured" type="checkbox" style="width:auto"> Featured</label><button>Add product</button></form>`+
+ tbl("pr",["product","category","price","stock","sold","status"],D.pd.map(p=>({id:p.id,product:p.name,category:p.categories?.name,price:N(p.price),stock:p.stock,sold:x.best[p.name]||0,status:p.active?"active":"inactive",_f:p.featured})),r=>`<button class="a" data-a="price" data-id="${r.id}">Price</button><button class="a" data-a="stock" data-id="${r.id}">Stock</button><button class="a" data-a="toggle" data-id="${r.id}">${r.status==="active"?"Hide":"Show"}</button><button class="a" data-a="feat" data-id="${r.id}">${r._f?"★":"☆"}</button>`)},
+Categories(x){return `<form class="cd" data-form="cat"><div class="fm"><label>New category<input name="name" required></label><button>Add</button></div></form>`+tbl("ca",["category","products"],S.D.ct.map(c=>({id:c.id,category:c.name,products:S.D.pd.filter(p=>p.category_id===c.id).length})),r=>`<button class="a" data-a="ren" data-id="${r.id}">Rename</button>${r.products?"":`<button class="d" data-a="delcat" data-id="${r.id}">Delete</button>`}`)},
+Inventory(x){return `<div class="gr">${stat("Out of stock",S.D.pd.filter(p=>p.active&&p.stock<1).length)}${stat("Low stock (≤5)",S.D.pd.filter(p=>p.active&&p.stock>=1&&p.stock<=5).length)}${stat("Units in stock",sum(S.D.pd,p=>p.stock))}</div>`+tbl("in",["product","category","stock","level"],S.D.pd.map(p=>({id:p.id,product:p.name,category:p.categories?.name,stock:p.stock,level:p.stock<1?"out of stock":p.stock<=5?"low":"ok",status:p.stock<1?"inactive":p.stock<=5?"pending":"active"})).map(r=>({...r,status:r.level==="ok"?"active":r.level==="low"?"pending":"rejected"})),r=>`<button class="a" data-a="stock" data-id="${r.id}">Set stock</button><button class="a" data-a="restock" data-id="${r.id}">+ Restock</button>`)},
+"Wallet Management"(x){return `<div class="cd mu">Balances change only through approved deposits, purchases and refunds, so every movement is recorded in Transactions.</div>`+tbl("wm",["name","email","balance","orders","spent"],x.C)},
+"Pending Deposits"(x){const row=d=>({id:d.id,customer:x.nm[d.user_id],amount:N(d.amount),"bank ref":d.bank_ref,date:dy(d.created_at),status:d.status,note:d.note,_r:d.receipt,_a:d.amount});
+ return tbl("pd",["customer","amount","bank ref","date","status","note"],S.D.de.map(row),r=>`<button class="a" data-a="rcpt" data-id="${r.id}">Receipt</button>${r.status==="pending"?`<button data-a="appr" data-id="${r.id}">Approve</button><button class="d" data-a="rej" data-id="${r.id}">Reject</button>`:""}`)},
+Transactions(x){return tbl("tx",["customer","type","amount","date"],S.D.tx.map(t=>({customer:x.nm[t.user_id],type:t.kind,amount:N(t.amount),date:dy(t.created_at),ref:(t.source_id||"").slice(0,8)})))},
+"Financial Analytics"(x){const D=S.D,m=x.live.length;return `<div class="gr">${stat("Completed sales",N(sum(x.done,o=>o.total)))}${stat("Net sales (all non-refunded)",N(sum(x.live,o=>o.total)))}${stat("Refunded",N(sum(D.or.filter(o=>o.status==="refunded"),o=>o.total)))}${stat("Average order",N(m?sum(x.live,o=>o.total)/m:0))}${stat("Approved deposits",N(sum(x.appr,d=>d.amount)))}${stat("Wallet balances",N(sum(D.wa,w=>w.balance)))}</div><div class="gr g2"><div class="cd"><b>Completed sales (30 days)</b>${bars(daily(x.done,o=>Number(o.total)))}</div><div class="cd"><b>Approved deposits (30 days)</b>${bars(daily(x.appr,d=>Number(d.amount)))}</div></div>`},
+"Support Tickets"(x){return tbl("tk",["customer","subject","order","status","date"],S.D.tk.map(k=>({id:k.id,customer:x.nm[k.user_id],subject:k.subject,order:(k.order_id||"").slice(0,8),status:k.status,date:dy(k.created_at)})),r=>r.status==="closed"?"":`<button class="a" data-a="tkc" data-id="${r.id}">Close</button>`)},
+Disputes(x){return S.D.ds.length?tbl("ds",["customer","subject","order","status","date"],S.D.ds.map(k=>({id:k.id,customer:x.nm[k.user_id],subject:k.subject,order:(k.order_id||"").slice(0,8),status:k.status,date:dy(k.created_at)})),r=>r.status==="open"?`<button data-a="dsr" data-id="${r.id}">Resolve</button><button class="d" data-a="dsj" data-id="${r.id}">Reject</button>`:""):`<div class="cd ms">No disputes recorded. If this page never loads data, run db/03_admin_setup.sql to create the disputes table.</div>`},
+"Promotions and Banners"(x){return `<form class="cd" data-form="banner"><b>Add banner</b><div class="fm"><label>Title<input name="title" required></label><label>Image<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required></label><button>Upload banner</button></div></form>`+tbl("bn",["title","status","date"],S.D.bn.map(b=>({id:b.id,title:b.title,status:b.active?"active":"inactive",date:dy(b.created_at)})),r=>`<button class="a" data-a="bt" data-id="${r.id}">${r.status==="active"?"Hide":"Show"}</button><button class="d" data-a="bd" data-id="${r.id}">Delete</button>`)},
+Reports(x){const R={customers:x.C,orders:S.D.or.map(o=>({id:o.id,customer:x.nm[o.user_id],items:o.order_items.map(i=>i.name+" × "+i.quantity).join("; "),total:o.total,status:o.status,date:o.created_at})),deposits:S.D.de.map(d=>({id:d.id,customer:x.nm[d.user_id],amount:d.amount,bank_ref:d.bank_ref,status:d.status,date:d.created_at})),transactions:S.D.tx.map(t=>({id:t.id,customer:x.nm[t.user_id],type:t.kind,amount:t.amount,date:t.created_at})),products:S.D.pd.map(p=>({id:p.id,name:p.name,category:p.categories?.name,price:p.price,stock:p.stock,active:p.active}))};S.R=R;
+ return `<div class="cd"><b>Export reports (CSV, all records)</b><div class="rw" style="justify-content:flex-start">${Object.keys(R).map(k=>`<button class="a" data-a="csv" data-id="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</div></div>`},
+"Activity Logs"(x){return tbl("lg",["action","admin","when","reference"],S.D.lg.map(l=>({action:l.action,admin:x.nm[l.admin_id],when:new Date(l.created_at).toLocaleString(),reference:(l.target||"").slice(0,8)})))},
+"Platform Settings"(x){const s=S.D.st||{};return `<form class="cd" data-form="settings" style="max-width:520px"><b>Deposit bank details and limits</b>${[["bank_name","Bank name"],["account_name","Account name"],["account_number","Account number"],["min_deposit","Minimum deposit (₦)"],["max_deposit","Maximum deposit (₦)"]].map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(s[k])}" required></label>`).join("")}<button>Save settings</button></form>`}
+};
+
+/* ---------- shell ---------- */
+function shell(){
+  $("#app").innerHTML=`<div class="shell"><aside class="sd" id="sd"><div class="lg"><b>E</b>EMMANEX<i>ADMIN</i></div><nav>${PAGES.map(p=>`<a data-p="${p}">${p}</a>`).join("")}<a class="out" data-a="out">Logout</a></nav></aside><div class="scrim" id="sc"></div><div><header class="tp"><button class="g bg" data-a="menu">☰</button><h1 id="ttl"></h1><span class="mu" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw">${esc(S.me.email)}</span><button class="a" data-a="refresh">Refresh</button><button class="d" data-a="out">Logout</button></header><main class="vw" id="vw"></main></div></div>`;
+}
+function route(){const h=decodeURIComponent(location.hash.slice(1));S.page=PAGES.includes(h)?h:"Overview";$("#ttl").textContent=S.page;$("#vw").innerHTML=P[S.page](X());document.querySelectorAll("[data-p]").forEach(a=>a.classList.toggle("on",a.dataset.p===S.page));$("#sd").classList.remove("open");$("#sc").classList.remove("open")}
+addEventListener("hashchange",()=>S.D&&route());
+
+/* ---------- actions ---------- */
+const pd=id=>S.D.pd.find(p=>p.id===id),upd=(t,v,id)=>g(sb.from(t).update(v).eq("id",id));
+const up=async(b,f,dir)=>{const p=dir+"/"+crypto.randomUUID()+"."+f.name.split(".").pop().toLowerCase();await g(sb.storage.from(b).upload(p,f));return p};
+const A={
+ x:()=>$("#md")?.remove(),out:()=>sb.auth.signOut(),refresh:()=>reload(),menu:()=>{$("#sd").classList.add("open");$("#sc").classList.add("open")},
+ susp:(id,e)=>{const on=e.dataset.on==="1";if(confirm((on?"Suspend":"Reactivate")+" this customer?"))run(()=>g(sb.rpc("set_suspended",{p_user:id,p_on:on})),"Account updated")},
+ price:id=>{const v=prompt("New price (₦)",pd(id).price);if(v!==null&&Number(v)>0)run(()=>upd("products",{price:Number(v)},id),"Price updated — the marketplace reflects it immediately")},
+ stock:id=>{const v=prompt("Set stock to",pd(id).stock);if(v!==null&&Number.isInteger(Number(v))&&Number(v)>=0)run(()=>upd("products",{stock:Number(v)},id),"Stock updated")},
+ restock:id=>{const v=prompt("Add how many units?","10");if(v!==null&&Number.isInteger(Number(v))&&Number(v)>0)run(()=>upd("products",{stock:pd(id).stock+Number(v)},id),"Restocked")},
+ toggle:id=>run(()=>upd("products",{active:!pd(id).active},id),"Product updated"),
+ feat:id=>run(()=>upd("products",{featured:!pd(id).featured},id),"Product updated"),
+ ren:id=>{const c=S.D.ct.find(c=>c.id===id),v=prompt("New name",c.name);if(v&&v.trim())run(()=>upd("categories",{name:v.trim()},id),"Renamed")},
+ delcat:id=>{if(confirm("Delete this category?"))run(()=>g(sb.from("categories").delete().eq("id",id)),"Deleted")},
+ rcpt:async id=>{try{const d=S.D.de.find(d=>d.id===id),u=await g(sb.storage.from("payment-receipts").createSignedUrl(d.receipt,120));modal(`<b>Receipt</b><a href="${esc(u.signedUrl)}" target="_blank" rel="noopener" style="color:#8fb3ff">Open receipt (link expires in 2 minutes)</a>`)}catch(e){toast(e.message,"bad")}},
+ appr:id=>{const d=S.D.de.find(d=>d.id===id);if(confirm(`Is ${N(d.amount)} in your bank account? This credits the customer's wallet.`))run(()=>g(sb.rpc("review_deposit",{p_id:id,p_approve:true,p_note:null})),"Deposit approved and wallet credited")},
+ rej:id=>{const n=prompt("Rejection reason");if(n)run(()=>g(sb.rpc("review_deposit",{p_id:id,p_approve:false,p_note:n})),"Deposit rejected")},
+ tkc:id=>run(()=>upd("support_tickets",{status:"closed"},id),"Ticket closed"),
+ dsr:id=>run(()=>upd("disputes",{status:"resolved"},id),"Dispute resolved"),dsj:id=>run(()=>upd("disputes",{status:"rejected"},id),"Dispute rejected"),
+ bt:id=>run(()=>upd("promotional_banners",{active:!S.D.bn.find(b=>b.id===id).active},id),"Banner updated"),
+ bd:id=>{if(confirm("Delete this banner?"))run(()=>g(sb.from("promotional_banners").delete().eq("id",id)),"Deleted")},
+ csv:k=>csv("emmanex-"+k+"-"+dy(Date.now()),S.R[k])
+};
+document.addEventListener("click",e=>{
+  if(e.target.id==="sc")return $("#sd").classList.remove("open"),$("#sc").classList.remove("open");
+  const p=e.target.closest("[data-p]");if(p){location.hash=p.dataset.p;return}
+  const a=e.target.closest("[data-a]");if(a)A[a.dataset.a]?.(a.dataset.id,a)});
+document.addEventListener("input",e=>{const q=e.target.dataset.q;if(q){TB[q].q=e.target.value;$("#tb-"+q).innerHTML=body(q)}});
+document.addEventListener("change",e=>{const t=e.target,f=t.dataset.f;if(f){TB[f].f=t.value;$("#tb-"+f).innerHTML=body(f)}
+  if(t.dataset.os){const o=S.D.or.find(o=>o.id===t.dataset.os);if(t.value==="refunded"&&!confirm("Refund this order to the customer's wallet and restock items?"))return route();run(()=>g(sb.rpc("set_order_status",{p_id:o.id,p_status:t.value})),"Order updated")}});
+document.addEventListener("submit",e=>{const t=e.target.dataset.form;if(!t)return;e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),file=f.querySelector("[type=file]")?.files[0];
+  const F={
+   product:async()=>g(sb.from("products").insert({name:v.name.trim(),category_id:v.cat,description:v.description.trim(),price:Number(v.price),stock:Number(v.stock),featured:!!v.featured,features:v.features||null,image:file?await up("product-images",file,"products"):null})),
+   cat:()=>g(sb.from("categories").insert({name:v.name.trim()})),
+   banner:async()=>g(sb.from("promotional_banners").insert({title:v.title.trim(),image:await up("promotional-banners",file,"banners"),active:true})),
+   settings:()=>g(sb.from("site_settings").update(v).eq("id",S.D.st.id))
+  };run(F[t],"Saved").then(ok=>ok&&t!=="settings"&&f.reset())});
+sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")location.replace("login/index.html")});
+start();
+</script>
+</body>
+</html>
