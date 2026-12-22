@@ -100,6 +100,18 @@ svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;str
  .hero{padding:20px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.side{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.side .nav{flex:1 0 auto}
+.cbtn{position:relative;order:9;margin-left:8px;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:14px;flex:none}
+.cbtn b{position:absolute;top:-6px;right:-6px;min-width:20px;border-radius:10px;background:#fff;color:#111;font-size:11px;line-height:20px}
+.pop{animation:pop .35s}@keyframes pop{50%{transform:scale(1.3)}}
+.cov{position:fixed;inset:0;z-index:30;background:#0009;display:flex;justify-content:flex-end}.cov[hidden]{display:none}
+.cp{width:min(420px,100%);height:100%;overflow-y:auto;background:var(--sf);padding:18px 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.ci{display:grid;grid-template-columns:72px 1fr auto;gap:12px;border:1px solid var(--bd);border-radius:16px;padding:10px}
+.ci img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.qs{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:99px;padding:3px;margin-top:6px}
+.qs button{width:36px;height:36px;padding:0;border-radius:50%}.qs b{min-width:28px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -133,26 +145,26 @@ const toggleTheme=()=>setTheme(document.documentElement.dataset.theme==="dark"?"
 /* ---------- data ---------- */
 async function load(){
   const uid=S.user.id;
-  const [profile,wallet,products,orders,deposits,ledger,bank,saved,banners,notes]=await Promise.all([
+  const [profile,,products,orders,,,bank,saved,banners,notes]=await Promise.all([
     q(sb.from("profiles").select("*").eq("id",uid).single()),
-    q(sb.from("wallets").select("*").eq("user_id",uid).maybeSingle()),
+    Promise.resolve(null),
     q(sb.from("products").select("*, categories(name)").eq("active",true).order("created_at",{ascending:false})),
     q(sb.from("orders").select("*, order_items(name, quantity, price)").eq("user_id",uid).order("created_at",{ascending:false}).limit(200)),
-    q(sb.from("wallet_deposits").select("*").eq("user_id",uid).order("created_at",{ascending:false}).limit(50)),
-    q(sb.from("wallet_transactions").select("*").eq("user_id",uid).order("created_at",{ascending:false}).limit(50)),
+    Promise.resolve(null),
+    Promise.resolve(null),
     q(sb.from("site_settings").select("*").maybeSingle()),
     q(sb.from("saved_products").select("product_id").eq("user_id",uid)),
     q(sb.from("promotional_banners").select("*").eq("active",true).order("created_at",{ascending:false}).limit(5)),
     q(sb.from("notifications").select("*").eq("user_id",uid).order("created_at",{ascending:false}).limit(30))
   ]);
   S.saved=saved.map(x=>x.product_id);
-  S.data={profile,balance:Number(wallet?.balance||0),products:products.map(p=>({...p,cat:p.categories?.name||"Other"})),orders,deposits,ledger,bank,banners,notifications:notes};
+  S.data={profile,products:products.map(p=>({...p,cat:p.categories?.name||"Other"})),orders,bank,banners,notifications:notes};
 }
 const isDemo=p=>p.is_demo===true||/\bdemo\b/i.test(p.name+" "+(p.description||""));
 const imgUrl=p=>!p.image?PH:/^https?:/.test(p.image)?p.image:`${URL_}/storage/v1/object/public/product-images/${p.image}`;
 const left=p=>p.stock-(S.cart[p.id]||0);
-const ful={paid:["Awaiting processing","warn"],processing:["Processing","warn"],completed:["Completed","ok"],refunded:["Refunded","bad"]};
-const pay=o=>o.status==="refunded"?["Refunded to wallet","bad"]:["Paid (wallet)","ok"];
+const ful={pending:["Awaiting payment check","warn"],dispatched:["Dispatched","warn"],cancelled:["Cancelled","bad"],paid:["Awaiting processing","warn"],processing:["Processing","warn"],completed:["Completed","ok"],refunded:["Refunded","bad"]};
+const pay=o=>o.payment_status==="pending"?["Payment under review","warn"]:o.payment_status==="rejected"?["Payment rejected","bad"]:o.status==="refunded"?["Refunded","bad"]:["Paid","ok"];
 const pill=([t,k])=>`<span class="pill ${k}">${esc(t)}</span>`;
 async function toggleSave(id){
   const on=S.saved.includes(id),t=sb.from("saved_products");
@@ -170,8 +182,8 @@ function home(){
   const d=S.data,name=d.profile.full_name||"there",o=d.orders;
   const n=s=>o.filter(x=>s.includes(x.status)).length;
   const rec=[...d.products.filter(p=>p.stock>0)].sort((a,b)=>(b.featured?1:0)-(a.featured?1:0)).slice(0,4);
-  const act=[...o.map(x=>({t:x.created_at,s:"Order #"+x.id.slice(0,8)+" · "+naira(x.total)})),...d.deposits.map(x=>({t:x.created_at,s:"Deposit "+naira(x.amount)+" · "+x.status})),...d.ledger.map(x=>({t:x.created_at,s:esc(x.kind)+" · "+naira(x.amount)}))].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,6);
-  return `<section class="hero"><div><span class="pill ${d.profile.suspended?"bad":"ok"}" style="background:#ffffff26;color:#fff">${d.profile.suspended?"Account suspended":"Account active"}</span><h1 style="margin-top:10px">Welcome, ${esc(name)}</h1><p>${n(["paid","processing"])} active orders</p><div class="row" style="justify-content:flex-start;margin-top:14px"><button class="solid" data-go="profile">Profile settings</button><button data-go="market">Open marketplace</button></div></div><div style="text-align:right"><div class="sm" style="opacity:.8">WALLET BALANCE</div><h1 style="font-size:34px">${naira(d.balance)}</h1><button data-go="wallet" style="margin-top:8px">Fund wallet</button></div></section>
+  const act=[...o.map(x=>({t:x.created_at,s:"Order #"+x.id.slice(0,8)+" · "+naira(x.total)}))].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,6);
+  return `<section class="hero"><div><span class="pill ${d.profile.suspended?"bad":"ok"}" style="background:#ffffff26;color:#fff">${d.profile.suspended?"Account suspended":"Account active"}</span><h1 style="margin-top:10px">Welcome, ${esc(name)}</h1><p>${n(["paid","processing"])} active orders</p><div class="row" style="justify-content:flex-start;margin-top:14px"><button class="solid" data-go="profile">Profile settings</button><button data-go="market">Open marketplace</button></div></div></section>
   <div class="grid stats">${[["Total orders",o.length],["Completed",n(["completed"])],["Pending",n(["paid","processing"])],["Saved products",S.saved.filter(id=>d.products.some(p=>p.id===id)).length]].map(([a,b])=>`<div class="card stat"><span class="muted">${a}</span><h2>${b}</h2></div>`).join("")}</div>
   ${banners()}
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><h3>Recent purchases</h3><div class="list">${o.slice(0,4).map(orderRow).join("")||'<div class="empty">No purchases yet.</div>'}</div></div><div class="card"><h3>Recent activity</h3><div class="list">${act.map(a=>`<div class="item"><span>${a.s}</span><span class="muted sm">${day(a.t)}</span></div>`).join("")||'<div class="empty">Nothing yet.</div>'}</div></div></div>
@@ -179,9 +191,7 @@ function home(){
 }
 
 function cartCard(){
-  const items=S.data.products.filter(p=>S.cart[p.id]);if(!items.length)return"";
-  const total=items.reduce((s,p)=>s+p.price*S.cart[p.id],0),short=total>S.data.balance;
-  return `<div class="card" id="cart"><h3>Cart</h3>${items.map(p=>`<div class="row"><span>${esc(p.name)} <span class="muted">${naira(p.price)}</span></span><input type="number" style="width:84px" min="0" max="${p.stock}" value="${S.cart[p.id]}" data-qty="${p.id}" aria-label="Quantity"></div>`).join("")}<div class="row"><b>Total ${naira(total)}</b><span class="muted sm">Wallet: ${naira(S.data.balance)}</span></div>${short?'<button data-go="wallet">Insufficient balance. Fund wallet</button>':`<button data-act="checkout" ${S.busy?"disabled":""}>Checkout</button>`}</div>`;
+  return"";
 }
 function grid(){
   const {q:s,cat,sort}=S.f;let ps=S.data.products.filter(p=>(!cat||p.cat===cat)&&(p.name+p.cat+(p.description||"")).toLowerCase().includes(s.toLowerCase()));
@@ -204,14 +214,8 @@ function profile(){
   <form class="card" data-form="password"><h3>Change password</h3><label>New password<input name="p1" type="password" minlength="8" required autocomplete="new-password"></label><label>Confirm new password<input name="p2" type="password" minlength="8" required autocomplete="new-password"></label><button>Update password</button></form>
   <div class="card"><h3>Security</h3><span class="muted">Sign out of every device where this account is logged in.</span><button class="alt" data-act="signout-all">Sign out everywhere</button></div>`;
 }
-function wallet(){
-  const d=S.data,b=d.bank||{};
-  return `<h1>Wallet: ${naira(d.balance)}</h1><form class="card" data-form="deposit"><b>${esc(b.bank_name)} · ${esc(b.account_number)}</b><span>${esc(b.account_name)}</span><span class="muted sm">Transfer first, then submit. Minimum ${naira(b.min_deposit)}.</span><input name="amount" type="number" min="${b.min_deposit||1}" placeholder="Amount (₦)" required><input name="ref" placeholder="Bank transaction reference" minlength="6" required><input name="receipt" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required><button>Submit deposit</button></form>
-  <div class="card"><h3>Deposits</h3><div class="list">${d.deposits.map(x=>`<div class="item"><span>${esc(x.bank_ref)}</span><span>${naira(x.amount)} · ${esc(x.status)}</span></div>`).join("")||'<div class="empty">No deposits yet.</div>'}</div></div>
-  <div class="card"><h3>Transactions</h3><div class="list">${d.ledger.map(x=>`<div class="item"><span>${esc(x.kind)} · ${day(x.created_at)}</span><span>${naira(x.amount)}</span></div>`).join("")||'<div class="empty">No transactions yet.</div>'}</div></div>`;
-}
-const VIEWS={home,market,orders,profile,wallet};
-const TITLES={home:"Home",market:"Marketplace",orders:"Orders",profile:"Profile",wallet:"Wallet"};
+const VIEWS={home,market,orders,profile};
+const TITLES={home:"Home",market:"Marketplace",orders:"Orders",profile:"Profile"};
 
 /* ---------- shell (rendered once; only #view changes) ---------- */
 const NAV=[["home","Home","home"],["market","Marketplace","shop"],["orders","Orders","box"],["profile","Profile","user"]];
@@ -235,12 +239,25 @@ async function refresh(){try{await load();shell();show()}catch(e){toast(e.messag
 /* ---------- actions ---------- */
 const byId=id=>S.data.products.find(p=>p.id===id);
 function setQty(id,n){const p=byId(id);n=Math.max(0,Math.min(p.stock,Math.floor(Number(n)||0)));n?S.cart[id]=n:delete S.cart[id];S.reqId=crypto.randomUUID();show()}
-async function checkout(){
-  const items=S.data.products.filter(p=>S.cart[p.id]),total=items.reduce((s,p)=>s+p.price*S.cart[p.id],0);
-  if(!confirm(`Pay ${naira(total)} from your wallet?`))return;
-  S.busy=true;show();
-  try{await q(sb.rpc("checkout",{p_items:items.map(p=>({id:p.id,qty:S.cart[p.id]})),p_request:S.reqId}));S.cart={};S.reqId=crypto.randomUUID();toast("Purchase successful","ok");S.busy=false;await refresh()}
-  catch(e){S.busy=false;toast(e.message,"bad");show()}
+function checkout(){
+  const items=S.data.products.filter(p=>S.cart[p.id]),total=items.reduce((s,p)=>s+p.price*S.cart[p.id],0),b=S.data.bank||{};
+  if(!items.length)return;
+  if(!b.account_number)return toast("Payment details are not set up yet. Please contact the store.","bad");
+  $(".cov").hidden=true;
+  const field=(n,l,v="")=>`<label>${l}<input name="${n}" value="${esc(v)}" required></label>`;
+  modal(`<div class="row"><h2>Checkout</h2><button class="alt" data-act="close">Close</button></div>${items.map(p=>`<div class="row"><span>${esc(p.name)} × ${S.cart[p.id]}</span><span>${naira(p.price*S.cart[p.id])}</span></div>`).join("")}<div class="row"><b>Total to transfer</b><b>${naira(total)}</b></div><div class="card"><span class="muted sm">Pay by bank transfer to</span><b>${esc(b.bank_name)} · ${esc(b.account_number)}</b><span>${esc(b.account_name)}</span></div><form id="ckf" style="display:flex;flex-direction:column;gap:10px">${field("full_name","Full name",S.data.profile.full_name||"")}${field("phone","Phone number")}${field("address","Delivery address")}${field("city","City")}${field("state","State")}${field("bank_ref","Bank transaction reference")}<label>Payment receipt (image or PDF, max 5MB)<input name="file" type="file" accept="image/*,application/pdf" required></label><button>Submit order</button></form>`);
+  const f=$("#ckf");
+  f.onsubmit=async e=>{e.preventDefault();e.stopPropagation();if(S.busy)return;
+    const v=Object.fromEntries(new FormData(f)),file=v.file,btn=f.querySelector("button");delete v.file;
+    if(file.size>5e6)return toast("Receipt must be under 5MB","bad");
+    S.busy=true;btn.disabled=true;btn.textContent="Submitting…";
+    try{v.receipt=S.user.id+"/"+crypto.randomUUID()+"."+file.name.split(".").pop().toLowerCase();
+      await q(sb.storage.from("payment-receipts").upload(v.receipt,file));
+      const id=await q(sb.rpc("place_order",{p_items:items.map(p=>({id:p.id,qty:S.cart[p.id]})),p_request:S.reqId,p_info:v}));
+      S.cart={};S.reqId=crypto.randomUUID();S.busy=false;closeModal();location.hash="orders";await refresh();
+      modal(`<h2>✅ Order received</h2><p>Order #${esc(String(id||"").slice(0,8))}. We will confirm your payment before processing it.</p><button data-act="close">View my orders</button>`);
+    }catch(err){S.busy=false;btn.disabled=false;btn.textContent="Submit order";toast(err.message,"bad")}
+  };
 }
 const ACT={
   theme:toggleTheme,
@@ -272,7 +289,6 @@ document.addEventListener("submit",async e=>{
   const t=e.target.dataset.form;if(!t)return;e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=f.querySelector("button");btn.disabled=true;
   try{
     if(t==="password"){if(v.p1!==v.p2)throw new Error("Passwords do not match.");await q(sb.auth.updateUser({password:v.p1}));toast("Password changed","ok");f.reset();if(recovery){recovery=false;boot()}}
-    if(t==="deposit"){const file=f.receipt.files[0],path=S.user.id+"/"+crypto.randomUUID()+"."+file.name.split(".").pop().toLowerCase();await q(sb.storage.from("payment-receipts").upload(path,file));await q(sb.from("wallet_deposits").insert({user_id:S.user.id,amount:Number(v.amount),bank_ref:v.ref,receipt:path}));toast("Submitted. Awaiting verification.","ok");f.reset();await refresh()}
     if(t==="auth")await authSubmit(v);
   }catch(err){toast(err.message,"bad")}finally{btn.disabled=false}
 });
@@ -282,7 +298,7 @@ addEventListener("hashchange",()=>S.data&&route());
 let mode="login",recovery=false;
 function authUI(){
   const r=recovery;
-  $("#app").innerHTML=`<div class="auth"><form class="card" data-form="${r?"password":"auth"}"><div class="brand" style="border:0;padding:0"><b>E</b>EMMANEX</div><div><h2>${r?"Set a new password":mode==="register"?"Create your account":mode==="forgot"?"Reset your password":"Welcome back"}</h2><span class="muted sm">${mode==="register"?"Join to shop and fund your wallet.":"Sign in to your EMMANEX dashboard."}</span></div>${r?`<h2>Set a new password</h2><label>New password<input name="p1" type="password" minlength="8" required></label><label>Confirm<input name="p2" type="password" minlength="8" required></label><button>Save password</button>`:`<div class="tabs"><button type="button" class="${mode==="login"?"on":""}" data-mode="login">Sign in</button><button type="button" class="${mode==="register"?"on":""}" data-mode="register">Register</button></div>${mode==="register"?'<label>Full name<input name="name" required></label><label>Username<input name="username" required minlength="3"></label>':""}<label>${mode==="login"?"Email or username":"Email"}<input name="id" ${mode==="login"?"":'type="email"'} required autocomplete="username"></label>${mode==="forgot"?"":'<label>Password<input name="password" type="password" minlength="8" required autocomplete="current-password"></label>'}<button>${mode==="login"?"Sign in":mode==="register"?"Create account":"Send reset link"}</button>${mode==="login"?'<button type="button" class="ghost" data-mode="forgot">Forgot password?</button>':""}`}<button type="button" class="back" data-go="home">← Back to home</button></form></div>`;
+  $("#app").innerHTML=`<div class="auth"><form class="card" data-form="${r?"password":"auth"}"><div class="brand" style="border:0;padding:0"><b>E</b>EMMANEX</div><div><h2>${r?"Set a new password":mode==="register"?"Create your account":mode==="forgot"?"Reset your password":"Welcome back"}</h2><span class="muted sm">${mode==="register"?"Join to start shopping.":"Sign in to your EMMANEX dashboard."}</span></div>${r?`<h2>Set a new password</h2><label>New password<input name="p1" type="password" minlength="8" required></label><label>Confirm<input name="p2" type="password" minlength="8" required></label><button>Save password</button>`:`<div class="tabs"><button type="button" class="${mode==="login"?"on":""}" data-mode="login">Sign in</button><button type="button" class="${mode==="register"?"on":""}" data-mode="register">Register</button></div>${mode==="register"?'<label>Full name<input name="name" required></label><label>Username<input name="username" required minlength="3"></label>':""}<label>${mode==="login"?"Email or username":"Email"}<input name="id" ${mode==="login"?"":'type="email"'} required autocomplete="username"></label>${mode==="forgot"?"":'<label>Password<input name="password" type="password" minlength="8" required autocomplete="current-password"></label>'}<button>${mode==="login"?"Sign in":mode==="register"?"Create account":"Send reset link"}</button>${mode==="login"?'<button type="button" class="ghost" data-mode="forgot">Forgot password?</button>':""}`}<button type="button" class="back" data-go="home">← Back to home</button></form></div>`;
 }
 document.addEventListener("click",e=>{const m=e.target.dataset?.mode;if(m){mode=m;authUI()}});
 async function authSubmit(v){
@@ -295,8 +311,8 @@ async function authSubmit(v){
 }
 const pcard=p=>`<article class="card p"><img src="${esc(imgUrl(p))}" alt="${esc(p.name)}" loading="lazy"><span class="muted sm">${esc(p.cat)}</span><b>${esc(p.name)}</b><span class="muted cl sm">${esc(p.description)}</span><div class="row"><h3>${naira(p.price)}</h3><span class="sm">${p.stock?p.stock+" in stock":"Out of stock"}</span></div><div class="acts"><button data-go="login">Sign in to buy</button></div></article>`;
 async function landing(){
-  const steps=[["Create an account","Register with your name, username and email."],["Fund your wallet","Send a bank transfer and upload the receipt. An admin verifies it."],["Buy and track","Pay from your wallet balance and follow each order in your dashboard."]];
-  $("#app").innerHTML=`<div class="pub"><header class="pubtop"><div class="brand"><b>E</b>EMMANEX</div><div class="row"><button class="ghost" id="theme" data-act="theme" aria-label="Toggle theme">${ic(document.documentElement.dataset.theme==="dark"?"sun":"moon")}</button><button class="alt" data-go="login">Sign in</button><button data-go="register">Register</button></div></header><section class="land"><h1>Shop with your EMMANEX wallet</h1><p>Browse the marketplace, fund your wallet by bank transfer and track every order in one dashboard.</p><div class="row"><button data-go="register">Create account</button><button class="alt" data-act="browse">Browse products</button></div></section><ol class="steps">${steps.map(([a,b])=>`<li><b>${a}</b><span class="muted">${b}</span></li>`).join("")}</ol><h2 id="lpt">Available now</h2><div class="grid" id="lp"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><footer class="foot muted sm">© ${new Date().getFullYear()} EMMANEX</footer></div>`;
+  const steps=[["Create an account","Register with your name, username and email."], ["Pay by bank transfer","Check out, send the transfer and upload your receipt."],["Track your order","We confirm your payment, then process your order."]];
+  $("#app").innerHTML=`<div class="pub"><header class="pubtop"><div class="brand"><b>E</b>EMMANEX</div><div class="row"><button class="ghost" id="theme" data-act="theme" aria-label="Toggle theme">${ic(document.documentElement.dataset.theme==="dark"?"sun":"moon")}</button><button class="alt" data-go="login">Sign in</button><button data-go="register">Register</button></div></header><section class="land"><h1>Shop on EMMANEX</h1><p>Browse the marketplace, pay by bank transfer and track every order in one dashboard.</p><div class="row"><button data-go="register">Create account</button><button class="alt" data-act="browse">Browse products</button></div></section><ol class="steps">${steps.map(([a,b])=>`<li><b>${a}</b><span class="muted">${b}</span></li>`).join("")}</ol><h2 id="lpt">Available now</h2><div class="grid" id="lp"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><footer class="foot muted sm">© ${new Date().getFullYear()} EMMANEX</footer></div>`;
   loadPublic();
 }
 async function loadPublic(){
@@ -310,9 +326,38 @@ sb.auth.onAuthStateChange((ev,session)=>{
   if(ev==="PASSWORD_RECOVERY"){recovery=true;authUI();return}
   const u=session?.user||null;
   if(u&&S.user?.id===u.id&&S.data)return;
-  S.user=u;S.data=null;S.cart={};
+  S.user=u;S.data=null;S.cart=u?loadCart(u.id):{};
   if(u&&!recovery)setTimeout(boot,0);else if(!u){setTimeout(publicUI,0)}
 });
+
+/* ---------- cart drawer ---------- */
+function loadCart(id){try{return JSON.parse(localStorage.getItem("emx-cart-"+id))||{}}catch{return{}}}
+const bag='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 8h14l-1 12H6zM9 9V6a3 3 0 016 0v3"/></svg>';
+const cov=document.createElement("div");cov.className="cov";cov.hidden=true;document.body.append(cov);
+let lastN=0,lastQ="";
+function syncCart(){
+  if(!S.user||!S.data){cov.hidden=true;return}
+  for(const id in S.cart){const p=byId(isNaN(id)?id:byId(id)?id:+id);if(!p||p.stock<1)delete S.cart[id];else S.cart[id]=Math.min(S.cart[id],p.stock)}
+  try{localStorage.setItem("emx-cart-"+S.user.id,JSON.stringify(S.cart))}catch{}
+  const items=S.data.products.filter(p=>S.cart[p.id]),n=items.reduce((s,p)=>s+S.cart[p.id],0),total=items.reduce((s,p)=>s+p.price*S.cart[p.id],0);
+  let b=$(".cbtn");
+  if(!b&&$("header.top")){b=document.createElement("button");b.className="cbtn";b.dataset.act="copen";$("header.top").append(b)}
+  if(b){b.innerHTML=bag+(n?`<b class="${n!==lastN?"pop":""}">${n}</b>`:"");b.setAttribute("aria-label",`Cart, ${n} items`)}
+  lastN=n;
+  const top=cov.firstChild?.scrollTop||0;
+  cov.innerHTML=`<div class="cp" role="dialog" aria-label="Shopping cart"><div class="row"><h2>Your cart (${n})</h2><button class="alt" data-act="cclose">Close</button></div>${items.map(p=>`<div class="ci"><img src="${esc(imgUrl(p))}" alt=""><div><b>${esc(p.name)}</b><div class="muted sm">${naira(p.price)} · ${p.stock} available</div><div class="qs"><button class="alt" data-act="cdec" data-id="${p.id}" aria-label="Decrease" ${S.cart[p.id]<2?"disabled":""}>−</button><b class="${lastQ==String(p.id)?"pop":""}">${S.cart[p.id]}</b><button data-act="cinc" data-id="${p.id}" aria-label="Increase" ${S.cart[p.id]>=p.stock?"disabled":""}>+</button></div><div><b>${naira(p.price*S.cart[p.id])}</b></div></div><button class="ghost" data-act="crm" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">🗑</button></div>`).join("")}${items.length?`<div class="row"><span>Total</span><h2>${naira(total)}</h2></div><button data-act="checkout" ${S.busy?"disabled":""}>${S.busy?"Processing…":"Checkout"}</button><button class="alt" data-act="cshop">Continue shopping</button><button class="ghost" data-act="cclear">Clear cart</button>`:`<div class="empty"><div style="font-size:56px">🛍️</div><p>Your cart is empty.</p></div><button data-act="cshop">Browse products</button>`}</div>`;
+  cov.firstChild.scrollTop=top;lastQ="";
+}
+const pid=id=>S.data.products.find(p=>String(p.id)===id)?.id;
+const step=(id,d)=>{const k=pid(id);lastQ=id;setQty(k,(S.cart[k]||0)+d)};
+Object.assign(ACT,{copen:()=>{cov.hidden=false;syncCart()},cclose:()=>{cov.hidden=true},cshop:()=>{cov.hidden=true;location.hash="market"},cinc:id=>step(id,1),cdec:id=>step(id,-1),crm:id=>setQty(pid(id),0),cclear:()=>{if(confirm("Clear your cart?")){S.cart={};show()}}});
+const show0=show,shell0=shell;
+show=function(...a){show0(...a);syncCart()};
+shell=function(...a){shell0(...a);syncCart()};
+const closeSide=()=>{$("#side")?.classList.remove("open");$("#scrim")?.classList.remove("open")};
+document.addEventListener("click",e=>{if(e.target.closest("#side a,#side button"))closeSide();if(e.target===cov)cov.hidden=true});
+addEventListener("keydown",e=>{if(e.key==="Escape")cov.hidden=true});
+addEventListener("hashchange",()=>{cov.hidden=true;syncCart()});
 </script>
 </body>
 </html>
