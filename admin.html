@@ -43,6 +43,9 @@ td{padding:9px 8px;border-bottom:1px solid var(--bd);vertical-align:middle}
 .sk{height:70px;border-radius:14px;background:var(--cd);animation:p 1s infinite alternate}@keyframes p{to{opacity:.4}}
 .scrim{display:none}
 @media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}.sd{position:fixed;z-index:20;left:0;top:0;width:260px;max-width:85vw;transform:translateX(-100%);transition:transform .2s}.sd.open{transform:none}.scrim.open{display:block;position:fixed;inset:0;z-index:15;background:#0009}.bg{display:inline-block}.vw{padding:14px}.tp{padding:0 12px}}
+.pg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}.pg img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.pf{display:flex;flex-wrap:wrap;gap:8px}.pf>*{flex:1 1 140px;min-width:0}
+#md{overflow-y:auto}#md>.cd{max-height:90vh;overflow-y:auto}
 </style>
 </head>
 <body><div id="app"><div class="vw"><div class="sk"></div><div class="sk"></div></div></div>
@@ -181,6 +184,43 @@ document.addEventListener("submit",e=>{const t=e.target.dataset.form;if(!t)retur
   };run(F[t],"Saved").then(ok=>ok&&t!=="settings"&&f.reset())});
 sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")location.replace("admin-login.html")});
 start();
+
+/* ---------- product management ---------- */
+const F={q:"",cat:"",st:"all",sort:"new",page:0};
+const vis=p=>p.visible!==false;
+const TESTS={all:()=>true,visible:vis,hidden:p=>!vis(p),active:p=>p.active,inactive:p=>!p.active,out:p=>p.stock<1,low:p=>p.stock>0&&p.stock<=5};
+const opts=(a,sel)=>a.map(([v,l])=>`<option value="${esc(v)}" ${v===sel?"selected":""}>${esc(l)}</option>`).join("");
+const pimg=p=>!p.image?"":/^(https?:|data:)/.test(p.image)?p.image:sb.storage.from("product-images").getPublicUrl(p.image).data.publicUrl;
+function plist(){
+  const by={new:(a,b)=>new Date(b.updated_at||b.created_at)-new Date(a.updated_at||a.created_at),price:(a,b)=>a.price-b.price,stock:(a,b)=>a.stock-b.stock};
+  const all=S.D.pd.filter(p=>TESTS[F.st](p)&&(!F.cat||p.category_id===F.cat)&&p.name.toLowerCase().includes(F.q.toLowerCase())).sort(by[F.sort]);
+  const pages=Math.max(1,Math.ceil(all.length/12));F.page=Math.min(F.page,pages-1);
+  const b=(a,id,l,n="")=>`<button class="a" data-a="${a}" data-id="${id}" data-n="${n}">${l}</button>`;
+  return `<div class="pg">${all.slice(F.page*12,F.page*12+12).map(p=>`<div class="cd">${p.image?`<img src="${esc(pimg(p))}" alt="" loading="lazy">`:""}<b>${esc(p.name)}</b><span class="mu">${esc(p.categories?.name||"No category")} · ${N(p.price)}</span><span>Stock: <b>${p.stock}</b> ${p.stock<1?"· Out of stock":p.stock<=5?"· Low":""}</span><span class="mu">${vis(p)?"Visible":"Hidden"} · ${p.active?"Active":"Inactive"} · ${dy(p.updated_at||p.created_at)}</span><div class="pf">${b("stk",p.id,"−1",-1)}${b("stk",p.id,"+1",1)}${b("stock",p.id,"Set stock")}</div><div class="pf"><button data-a="pedit" data-id="${p.id}">Edit</button>${b("pvis",p.id,vis(p)?"Hide":"Unhide")}${b("toggle",p.id,p.active?"Deactivate":"Activate")}</div></div>`).join("")||'<div class="cd">No products match.</div>'}</div><div class="pf" style="margin-top:12px;align-items:center">${b("ppage","","Previous",-1)}<span class="mu">Page ${F.page+1} of ${pages}</span>${b("ppage","","Next",1)}</div>`;
+}
+P.Products=()=>`<div class="pf"><button data-a="pedit" data-id="">Add product</button><input data-pl="q" placeholder="Search name" value="${esc(F.q)}"><select data-pl="cat">${opts([["","All categories"],...S.D.ct.map(c=>[c.id,c.name])],F.cat)}</select><select data-pl="st">${opts([["all","All products"],["visible","Visible"],["hidden","Hidden"],["active","Active"],["inactive","Inactive"],["out","Out of stock"],["low","Low stock"]],F.st)}</select><select data-pl="sort">${opts([["new","Last updated"],["price","Price"],["stock","Stock"]],F.sort)}</select></div><div id="pl" style="margin-top:12px">${plist()}</div>`;
+document.addEventListener("input",e=>{const k=e.target.dataset.pl;if(!k)return;F[k]=e.target.value;F.page=0;$("#pl").innerHTML=plist()});
+function editor(id){
+  const p=S.D.pd.find(p=>String(p.id)===id)||{active:true,visible:true,stock:0};
+  const inp=(n,l,t="text",x="")=>`<label>${l}<input name="${n}" type="${t}" value="${esc(p[n]??"")}" ${x}></label>`;
+  const chk=(n,l,on)=>`<label style="flex-direction:row;gap:8px"><input type="checkbox" name="${n}" style="width:auto" ${on?"checked":""}> ${l}</label>`;
+  modal(`<b>${id?"Edit":"Add"} product</b><form id="pf" style="display:flex;flex-direction:column;gap:10px">${inp("name","Name","text","required")}<label>Category<select name="category_id" required>${opts(S.D.ct.map(c=>[c.id,c.name]),p.category_id)}</select></label><label>Description<textarea name="description" rows="4" required>${esc(p.description||"")}</textarea></label><label>Features (separate with ;)<textarea name="features" rows="2">${esc(p.features||"")}</textarea></label>${inp("price","Price (₦)","number",'min="1" step="0.01" required')}${inp("stock","Stock","number",'min="0" step="1" required')}<label>${p.image?"Replace image":"Image"}<input name="file" type="file" accept="image/jpeg,image/png,image/webp"></label>${chk("visible","Visible in store",vis(p))}${chk("active","Active",p.active)}${chk("featured","Featured",p.featured)}<button>Save</button></form>`);
+  const f=$("#pf");
+  f.onsubmit=async e=>{e.preventDefault();e.stopPropagation();
+    const v=Object.fromEntries(new FormData(f)),file=f.file.files[0],btn=f.querySelector("button");btn.disabled=true;
+    const row={name:v.name.trim(),category_id:v.category_id,description:v.description.trim(),features:v.features||null,price:Number(v.price),visible:!!v.visible,active:!!v.active,featured:!!v.featured};
+    // stock is sent only if edited, so a sale made meanwhile is not overwritten
+    if(!id||Number(v.stock)!==p.stock)row.stock=Number(v.stock);
+    const ok=await run(async()=>{if(file)row.image=await up("product-images",file,"products");await g(id?sb.from("products").update(row).eq("id",p.id):sb.from("products").insert(row))},"Product saved");
+    if(ok)$("#md")?.remove();else btn.disabled=false;
+  };
+}
+A.pedit=id=>editor(id||"");
+A.pvis=id=>{const p=S.D.pd.find(p=>String(p.id)===id);run(()=>g(sb.from("products").update({visible:!vis(p)}).eq("id",p.id)),vis(p)?"Product hidden":"Product visible")};
+document.addEventListener("click",e=>{const t=e.target.closest('[data-a="stk"],[data-a="ppage"]');if(!t)return;
+  if(t.dataset.a==="ppage"){F.page=Math.max(0,F.page+Number(t.dataset.n));$("#pl").innerHTML=plist()}
+  else run(()=>g(sb.rpc("adjust_stock",{p_id:t.dataset.id,p_delta:Number(t.dataset.n)})),"Stock updated")});
+if(S.D&&S.page==="Products")route();
 </script>
 </body>
 </html>

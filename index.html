@@ -112,6 +112,9 @@ svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .qs{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:99px;padding:3px;margin-top:6px}
 .qs button{width:36px;height:36px;padding:0;border-radius:50%}.qs b{min-width:28px;text-align:center}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lc{cursor:pointer;text-align:left;transition:transform .2s,box-shadow .2s}.lc:hover,.lc:focus-visible{transform:translateY(-4px);box-shadow:0 14px 30px #5b2be044}
+.lc img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+#lp{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
 </style>
 </head>
 <body>
@@ -358,6 +361,25 @@ const closeSide=()=>{$("#side")?.classList.remove("open");$("#scrim")?.classList
 document.addEventListener("click",e=>{if(e.target.closest("#side a,#side button"))closeSide();if(e.target===cov)cov.hidden=true});
 addEventListener("keydown",e=>{if(e.key==="Escape")cov.hidden=true});
 addEventListener("hashchange",()=>{cov.hidden=true;syncCart()});
+
+/* ---------- landing products ---------- */
+loadPublic=async function(){
+  const box=$("#lp");if(!box)return;
+  try{
+    const list=(await q(sb.from("products").select("*").eq("active",true).gt("stock",0).order("featured",{ascending:false}).limit(24))).filter(p=>p.visible!==false&&p.stock>0).slice(0,6);
+    box.innerHTML=(list.map(p=>`<article class="card p lc" role="button" tabindex="0" data-act="want" data-id="${p.id}"><img src="${esc(imgUrl(p))}" alt="${esc(p.name)}" loading="lazy"><b>${esc(p.name)}</b><span class="muted cl sm">${esc(p.description)}</span><h3>${naira(p.price)}</h3><span class="sm">● ${p.stock<=5?"Only "+p.stock+" left":"In stock"}</span><button data-act="want" data-id="${p.id}">View product</button></article>`).join("")||'<div class="card empty" style="grid-column:1/-1">New products are coming soon.</div>')+'<button style="grid-column:1/-1;justify-self:center" data-act="want" data-id="all">View all products</button>';
+  }catch(e){console.error(e);box.innerHTML='<div class="card empty" style="grid-column:1/-1">Products could not load. Please refresh.</div>'}
+};
+ACT.want=id=>{localStorage.setItem("emx-next",id);location.hash="login"};
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".lc"))ACT.want(e.target.dataset.id)});
+const load0=load,boot0=boot;
+load=async function(){await load0();S.data.products=S.data.products.filter(p=>p.visible!==false)};
+boot=async function(){
+  await boot0();const next=localStorage.getItem("emx-next");if(!next||!S.data)return;
+  localStorage.removeItem("emx-next");location.hash="market";
+  const p=S.data.products.find(p=>String(p.id)===next);
+  if(p)setTimeout(()=>ACT.product(p.id),100);else if(next!=="all")toast("That product is no longer available","bad");
+};
 </script>
 </body>
 </html>
