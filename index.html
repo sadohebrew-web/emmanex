@@ -2,6 +2,8 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://vfgmvejkxhmtjfniwiat.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EMMANEX</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23652CEB'/><path d='M10 8h13v4h-9v2h8v4h-8v2h9v4H10z' fill='white'/></svg>">
@@ -116,16 +118,79 @@ svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .lc img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
 #lp{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
 </style>
+<style id="emx-fx">
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
+button{transition:transform .15s var(--ease),box-shadow .25s,filter .2s,background-color .2s,opacity .2s}
+button:not(:disabled):active{transform:scale(.96)}
+button:focus-visible,a:focus-visible,.lc:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input,select{transition:border-color .2s,box-shadow .2s,background-color .2s}
+input:focus,select:focus{box-shadow:0 0 0 4px #652ceb2e}
+input[type=checkbox]{transition:transform .15s}input[type=checkbox]:active{transform:scale(.85)}
+.pre{opacity:0}
+/* hero light */
+.land,.hero{position:relative;overflow:hidden;isolation:isolate}
+.land::before,.land::after,.hero::before{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;width:70%;aspect-ratio:1;background:radial-gradient(closest-side,#8b5cff99,transparent);top:-40%;right:-20%;animation:drift 12s ease-in-out infinite alternate}
+.land::after{top:auto;right:auto;bottom:-45%;left:-20%;background:radial-gradient(closest-side,#00b3ff66,transparent);animation-delay:-6s}
+@keyframes drift{to{transform:translate3d(-12%,14%,0) scale(1.15)}}
+.land button[data-go=register],.pubtop button[data-go=register]{animation:glow 2.8s ease-in-out 3}
+@keyframes glow{50%{box-shadow:0 0 0 5px #8b5cff40,0 0 24px #246bfd99}}
+.land button[data-go=register]{box-shadow:0 8px 24px #0b0b1255}
+/* cards */
+.p img{transition:transform .45s var(--ease)}
+.p{overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.lc [data-act=want]::after{content:" →";display:inline-block}
+@media(hover:hover){
+ button:not(:disabled):hover{filter:brightness(1.1);box-shadow:0 6px 18px #652ceb45}
+ button.ghost:hover,.tabs button:hover{box-shadow:none}
+ .p:hover{transform:translateY(-4px);border-color:#7c4dff99;box-shadow:0 14px 30px #5b2be044}
+ .p:hover img{transform:scale(1.04)}
+ .stat{transition:transform .25s var(--ease),border-color .25s}.stat:hover{transform:translateY(-3px);border-color:#246bfd88}
+ .lc [data-act=want]::after{opacity:0;transform:translateX(-6px);transition:.25s var(--ease)}
+ .lc:hover [data-act=want]::after,.lc:focus-visible [data-act=want]::after{opacity:1;transform:none}
+}
+@media(hover:none){.lc:hover{transform:none;box-shadow:none}.p:active{transform:scale(.98);border-color:#7c4dff99}}
+/* navigation and overlays */
+.nav a{transition:background-color .2s,color .2s,transform .2s}.nav a.on{animation:ind .3s var(--ease)}
+@keyframes ind{from{box-shadow:inset 0 0 0 var(--brand)}}
+.side.open .nav a{animation:up .35s var(--ease) backwards}.side.open .nav a:nth-of-type(2){animation-delay:.04s}.side.open .nav a:nth-of-type(3){animation-delay:.08s}.side.open .nav a:nth-of-type(4){animation-delay:.12s}
+.scrim.open{animation:fade .25s}
+.cov{transition:opacity .2s,display .2s allow-discrete}.cov[hidden]{opacity:0;pointer-events:none}
+@starting-style{.cov:not([hidden]){opacity:0}}
+.modal{animation:fade .2s;backdrop-filter:blur(5px)}.modal>.card{animation:zoom .28s var(--ease)}
+.modal.out{animation:fade .18s reverse forwards;pointer-events:none}
+.toast{animation:slide .3s var(--ease),fade .3s 3.85s reverse forwards}
+.top{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px)}
+.item,.ci{animation:fade .25s}
+.empty::before{content:"✦";display:block;font-size:26px;color:var(--brand);animation:float 3s ease-in-out 3}
+.pill.ok,.pill.warn{animation:fade .4s}
+@keyframes fade{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@keyframes zoom{from{opacity:0;transform:translateY(14px) scale(.96)}}@keyframes slide{from{opacity:0;transform:translateX(30px)}}
+@keyframes float{50%{transform:translateY(-6px)}}
+/* loading */
+.skel{position:relative;overflow:hidden;animation:none;border:1px solid var(--bd)}
+.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#8b6dff2b,transparent);transform:translateX(-100%);animation:shim 1.4s infinite}
+@keyframes shim{to{transform:translateX(100%)}}
+#lp .skel{height:240px}
+form button:not([type=button]):disabled::after,.modal form button:disabled::after{content:"";display:inline-block;width:12px;height:12px;margin-left:8px;vertical-align:-2px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pw{position:relative;display:block}.pw input{padding-right:48px}
+.pw button{position:absolute;right:3px;top:50%;translate:0 -50%;background:none;color:var(--mu);padding:8px;display:grid}
+.pw button[aria-pressed=true]{color:var(--blue)}
+.up{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:12;width:44px;height:44px;padding:0;border-radius:50%;opacity:0;visibility:hidden}
+.up.show{opacity:1;visibility:visible}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.pre{opacity:1}}
+</style>
 </head>
 <body>
-<div id="app"><div class="view"><div class="skel"></div><div class="skel"></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script>if(!window.supabase)document.getElementById("app").innerHTML='<p style="padding:24px">Could not load a required file. Check your connection and refresh the page.</p>'</script>
+<div id="app"><div class="pub"><header class="pubtop"><div class="brand"><b>E</b>EMMANEX</div><div class="row"><button class="ghost" id="theme" data-act="theme" aria-label="Toggle theme"></button><button class="alt" data-go="login">Sign in</button><button data-go="register">Register</button></div></header><section class="land"><h1>Shop on EMMANEX</h1><p>Browse the marketplace, pay by bank transfer and track every order in one dashboard.</p><div class="row"><button data-go="register">Create account</button><button class="alt" data-act="browse">Browse products</button></div></section><ol class="steps"><li><b>Create an account</b><span class="muted">Register with your name, username and email.</span></li><li><b>Pay by bank transfer</b><span class="muted">Check out, send the transfer and upload your receipt.</span></li><li><b>Track your order</b><span class="muted">We confirm your payment, then process your order.</span></li></ol><h2 id="lpt">Available now</h2><div class="grid" id="lp"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><footer class="foot muted sm">© 2026 EMMANEX</footer></div></div>
+<script>(()=>{let t;try{t=localStorage.getItem("sb-vfgmvejkxhmtjfniwiat-auth-token")}catch(e){}
+if(t||!["","#"].includes(location.hash))document.getElementById("app").innerHTML='<div class="view"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>'})()</script>
 <script>
 "use strict";
 /* ---------- config & helpers ---------- */
 const URL_="https://vfgmvejkxhmtjfniwiat.supabase.co", KEY="sb_publishable_0rlCvlBy61JdFRFjAN-_Vw_71jI4K9i";
-const sb=supabase.createClient(URL_,KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+let sb;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const naira=n=>"₦"+Number(n||0).toLocaleString("en-NG");
@@ -289,7 +354,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{if(e.target.dataset.qty)setQty(e.target.dataset.qty,e.target.value)});
 document.addEventListener("submit",async e=>{
-  const t=e.target.dataset.form;if(!t)return;e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=f.querySelector("button");btn.disabled=true;
+  const t=e.target.dataset.form;if(!t)return;e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=f.querySelector("button:not([type=button])");if(btn.disabled)return;btn.disabled=true;
   try{
     if(t==="password"){if(v.p1!==v.p2)throw new Error("Passwords do not match.");await q(sb.auth.updateUser({password:v.p1}));toast("Password changed","ok");f.reset();if(recovery){recovery=false;boot()}}
     if(t==="auth")await authSubmit(v);
@@ -315,7 +380,7 @@ async function authSubmit(v){
 const pcard=p=>`<article class="card p"><img src="${esc(imgUrl(p))}" alt="${esc(p.name)}" loading="lazy"><span class="muted sm">${esc(p.cat)}</span><b>${esc(p.name)}</b><span class="muted cl sm">${esc(p.description)}</span><div class="row"><h3>${naira(p.price)}</h3><span class="sm">${p.stock?p.stock+" in stock":"Out of stock"}</span></div><div class="acts"><button data-go="login">Sign in to buy</button></div></article>`;
 async function landing(){
   const steps=[["Create an account","Register with your name, username and email."], ["Pay by bank transfer","Check out, send the transfer and upload your receipt."],["Track your order","We confirm your payment, then process your order."]];
-  $("#app").innerHTML=`<div class="pub"><header class="pubtop"><div class="brand"><b>E</b>EMMANEX</div><div class="row"><button class="ghost" id="theme" data-act="theme" aria-label="Toggle theme">${ic(document.documentElement.dataset.theme==="dark"?"sun":"moon")}</button><button class="alt" data-go="login">Sign in</button><button data-go="register">Register</button></div></header><section class="land"><h1>Shop on EMMANEX</h1><p>Browse the marketplace, pay by bank transfer and track every order in one dashboard.</p><div class="row"><button data-go="register">Create account</button><button class="alt" data-act="browse">Browse products</button></div></section><ol class="steps">${steps.map(([a,b])=>`<li><b>${a}</b><span class="muted">${b}</span></li>`).join("")}</ol><h2 id="lpt">Available now</h2><div class="grid" id="lp"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><footer class="foot muted sm">© ${new Date().getFullYear()} EMMANEX</footer></div>`;
+  if(!$(".pub"))$("#app").innerHTML=`<div class="pub"><header class="pubtop"><div class="brand"><b>E</b>EMMANEX</div><div class="row"><button class="ghost" id="theme" data-act="theme" aria-label="Toggle theme">${ic(document.documentElement.dataset.theme==="dark"?"sun":"moon")}</button><button class="alt" data-go="login">Sign in</button><button data-go="register">Register</button></div></header><section class="land"><h1>Shop on EMMANEX</h1><p>Browse the marketplace, pay by bank transfer and track every order in one dashboard.</p><div class="row"><button data-go="register">Create account</button><button class="alt" data-act="browse">Browse products</button></div></section><ol class="steps">${steps.map(([a,b])=>`<li><b>${a}</b><span class="muted">${b}</span></li>`).join("")}</ol><h2 id="lpt">Available now</h2><div class="grid" id="lp"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><footer class="foot muted sm">© ${new Date().getFullYear()} EMMANEX</footer></div>`;
   loadPublic();
 }
 async function loadPublic(){
@@ -325,13 +390,13 @@ async function loadPublic(){
 }
 function publicUI(){const h=location.hash.slice(1);if(recovery||h==="login"||h==="register"){if(!recovery)mode=h;authUI()}else landing()}
 addEventListener("hashchange",()=>{if(S.user===null||(S.user===undefined))publicUI()});
-sb.auth.onAuthStateChange((ev,session)=>{
+const onAuth=(ev,session)=>{
   if(ev==="PASSWORD_RECOVERY"){recovery=true;authUI();return}
   const u=session?.user||null;
   if(u&&S.user?.id===u.id&&S.data)return;
   S.user=u;S.data=null;S.cart=u?loadCart(u.id):{};
   if(u&&!recovery)setTimeout(boot,0);else if(!u){setTimeout(publicUI,0)}
-});
+};
 
 /* ---------- cart drawer ---------- */
 function loadCart(id){try{return JSON.parse(localStorage.getItem("emx-cart-"+id))||{}}catch{return{}}}
@@ -363,13 +428,23 @@ addEventListener("keydown",e=>{if(e.key==="Escape")cov.hidden=true});
 addEventListener("hashchange",()=>{cov.hidden=true;syncCart()});
 
 /* ---------- landing products ---------- */
+const PKEY="emx-public-products";let pubReq=null,pubAt=0,pubList=null;
+try{const c=JSON.parse(localStorage.getItem(PKEY));if(c&&Date.now()-c.t<6e5)pubList=c.list}catch(e){}
+const pubHTML=list=>{return (list.map(p=>`<article class="card p lc" role="button" tabindex="0" data-act="want" data-id="${p.id}"><img src="${esc(imgUrl(p))}" alt="${esc(p.name)}" loading="lazy" decoding="async" width="400" height="300"><b>${esc(p.name)}</b><span class="muted cl sm">${esc(p.description)}</span><h3>${naira(p.price)}</h3><span class="sm">● ${p.stock<=5?"Only "+p.stock+" left":"In stock"}</span><button data-act="want" data-id="${p.id}">View product</button></article>`).join("")||'<div class="card empty" style="grid-column:1/-1">New products are coming soon.</div>')+'<button style="grid-column:1/-1;justify-self:center" data-act="want" data-id="all">View all products</button>';};
+function paintPublic(){const box=$("#lp");if(!box||!pubList)return;const h=pubHTML(pubList);if(box.emx!==h){box.emx=h;box.innerHTML=h}}
+async function getJSON(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+  try{const r=await fetch(u,{headers:{apikey:KEY},signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
 loadPublic=async function(){
-  const box=$("#lp");if(!box)return;
+  paintPublic();if(Date.now()-pubAt<30000)return;
+  const u=URL_+"/rest/v1/products?select=*&active=eq.true&stock=gt.0&order=featured.desc&limit=24";
   try{
-    const list=(await q(sb.from("products").select("*").eq("active",true).gt("stock",0).order("featured",{ascending:false}).limit(24))).filter(p=>p.visible!==false&&p.stock>0).slice(0,6);
-    box.innerHTML=(list.map(p=>`<article class="card p lc" role="button" tabindex="0" data-act="want" data-id="${p.id}"><img src="${esc(imgUrl(p))}" alt="${esc(p.name)}" loading="lazy"><b>${esc(p.name)}</b><span class="muted cl sm">${esc(p.description)}</span><h3>${naira(p.price)}</h3><span class="sm">● ${p.stock<=5?"Only "+p.stock+" left":"In stock"}</span><button data-act="want" data-id="${p.id}">View product</button></article>`).join("")||'<div class="card empty" style="grid-column:1/-1">New products are coming soon.</div>')+'<button style="grid-column:1/-1;justify-self:center" data-act="want" data-id="all">View all products</button>';
-  }catch(e){console.error(e);box.innerHTML='<div class="card empty" style="grid-column:1/-1">Products could not load. Please refresh.</div>'}
+    pubReq??=getJSON(u).catch(()=>getJSON(u)).finally(()=>pubReq=null);
+    pubList=(await pubReq).filter(p=>p.visible!==false&&p.stock>0).slice(0,6).map(({id,name,description,price,stock,image})=>({id,name,description,price,stock,image}));pubAt=Date.now();
+    try{localStorage.setItem(PKEY,JSON.stringify({t:pubAt,list:pubList}))}catch(e){}
+    paintPublic();
+  }catch(e){console.error(e);const box=$("#lp");if(box&&!pubList)box.innerHTML='<div class="card empty" style="grid-column:1/-1">Products could not load.<button data-act="reload">Try again</button></div>'}
 };
+ACT.reload=()=>loadPublic();
 ACT.want=id=>{localStorage.setItem("emx-next",id);location.hash="login"};
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".lc"))ACT.want(e.target.dataset.id)});
 const load0=load,boot0=boot;
@@ -380,6 +455,77 @@ boot=async function(){
   const p=S.data.products.find(p=>String(p.id)===next);
   if(p)setTimeout(()=>ACT.product(p.id),100);else if(next!=="all")toast("That product is no longer available","bad");
 };
+
+/* ---------- startup: page first, Supabase library in the background ---------- */
+const themeBtn=$("#theme");if(themeBtn)themeBtn.innerHTML=ic(document.documentElement.dataset.theme==="dark"?"sun":"moon");
+function connect(tries=0){
+  const t=document.createElement("script");t.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+  t.onload=()=>{sb=supabase.createClient(URL_,KEY,{auth:{persistSession:true,autoRefreshToken:true}});sb.auth.onAuthStateChange(onAuth)};
+  t.onerror=()=>{t.remove();if(tries<1)return connect(tries+1);
+    if($(".pub,.auth"))toast("Could not connect. Check your internet and refresh.","bad");
+    else $("#app").innerHTML='<p style="padding:24px">Could not load a required file. Check your connection and refresh the page.</p>'};
+  document.head.append(t);
+}
+const signIn0=authSubmit;
+authSubmit=async v=>{for(let i=0;!sb&&i<150;i++)await new Promise(r=>setTimeout(r,100));if(!sb)throw new Error("Still connecting. Please refresh and try again.");return signIn0(v)};
+loadPublic();connect();
+</script>
+<script>
+/* EMMANEX motion layer: presentation only */
+(()=>{
+const calm=matchMedia("(prefers-reduced-motion: reduce)"),app=$("#app");
+const anim=(el,delay=0,y=16,o=0)=>{if(el&&!calm.matches&&el.animate)el.animate([{opacity:o,transform:`translateY(${y}px)`},{opacity:1,transform:"none"}],{duration:450,delay,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})};
+const io="IntersectionObserver" in window&&new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,i)=>{io.unobserve(e.target);e.target.classList.remove("pre");anim(e.target,Math.min(i,5)*80)}),{threshold:.08});
+const reveal=els=>els.forEach(el=>{if(io&&!calm.matches){el.classList.add("pre");io.observe(el)}});
+
+/* password show / hide */
+const eye='<svg class="ic" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const eyes=()=>app.querySelectorAll("input[type=password]:not([data-eye])").forEach(i=>{
+  i.dataset.eye=1;const w=document.createElement("span"),b=document.createElement("button");w.className="pw";i.replaceWith(w);
+  b.type="button";b.innerHTML=eye;b.setAttribute("aria-label","Show password");b.setAttribute("aria-pressed","false");
+  b.onclick=e=>{e.preventDefault();const on=i.type==="password";i.type=on?"text":"password";b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Hide password":"Show password")};
+  w.append(i,b)});
+
+/* entrances for public and sign-in pages; product cards arrive later */
+let last="";
+function scan(){
+  const root=app.firstElementChild,kind=root?.className||"";
+  if(root&&root!==scan.root){
+    scan.root=root;
+    if(kind==="pub"){[".pubtop",".land h1",".land p",".land .row"].forEach((s,i)=>anim(root.querySelector(s),i*90,16,scan.seen?0:1));if(scan.seen)reveal(root.querySelectorAll(".steps li,#lpt"))}
+    if(kind==="auth"&&last!=="auth")anim(root.firstElementChild);
+    last=kind;scan.seen=1;
+  }
+  const lp=$("#lp");if(lp&&!lp.querySelector(".skel")&&!lp.dataset.fx){lp.dataset.fx=1;reveal([...lp.children])}
+  eyes();
+}
+new MutationObserver(scan).observe(app,{childList:true,subtree:true});scan();
+
+/* dashboard: animate on page change only, never on cart re-renders */
+function count(el){const n=+el.textContent;if(!n||calm.matches)return;let t0;const f=t=>{t0??=t;const p=Math.min((t-t0)/700,1);el.textContent=Math.round(n*(1-(1-p)**3));if(p<1&&el.isConnected)requestAnimationFrame(f)};el.textContent=0;requestAnimationFrame(f)}
+const enter=()=>{const v=$("#view");if(!v)return;[...v.children].forEach((c,i)=>anim(c,Math.min(i,4)*70));reveal(v.querySelectorAll(".grid>.p"));v.querySelectorAll(".stat h2").forEach(count)};
+const route0=route;route=function(){route0();enter()};
+if($("#view"))enter();
+document.addEventListener("input",e=>{if(e.target.matches("select[data-f]"))[...($("#grid")||$("#olist"))?.children||[]].forEach((c,i)=>anim(c,Math.min(i,6)*40,10))});
+
+/* modals fade out; ids removed so the next dialog is never confused with the old one */
+closeModal=function(){const m=$("#modal");if(!m)return;if(calm.matches)return m.remove();m.removeAttribute("id");m.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));m.inert=true;m.classList.add("out");setTimeout(()=>m.remove(),180)};
+ACT.close=closeModal;
+
+/* cart: confirm only when the quantity really went up */
+const add0=ACT.add;
+ACT.add=id=>{const sum=()=>Object.values(S.cart).reduce((a,b)=>a+b,0),before=sum();add0(id);if(sum()<=before)return;
+  document.querySelectorAll(".toast.cart").forEach(t=>t.remove());toast("Added to cart","ok cart");
+  if(!calm.matches)$(".cbtn")?.animate([{transform:"none"},{transform:"rotate(-12deg) scale(1.15)"},{transform:"rotate(9deg)"},{transform:"none"}],450)};
+const open0=ACT.copen;
+ACT.copen=()=>{open0();if(!calm.matches)cov.firstElementChild?.animate([{transform:"translateX(100%)"},{transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"})};
+
+ACT.theme=()=>document.startViewTransition&&!calm.matches?document.startViewTransition(toggleTheme):toggleTheme();
+
+const up=document.createElement("button");up.className="up";up.setAttribute("aria-label","Back to top");up.textContent="↑";document.body.append(up);
+up.onclick=()=>scrollTo({top:0,behavior:calm.matches?"auto":"smooth"});
+addEventListener("scroll",()=>up.classList.toggle("show",scrollY>600),{passive:true});
+})();
 </script>
 </body>
 </html>
