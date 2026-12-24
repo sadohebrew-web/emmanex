@@ -182,6 +182,33 @@ form button:not([type=button]):disabled::after,.modal form button:disabled::afte
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.pre{opacity:1}}
 </style>
 <style>.thumb{width:56px;height:56px;object-fit:cover;border-radius:10px}button.stat{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;color:inherit;background:linear-gradient(145deg,#652ceb26,#246bfd12),var(--card,transparent);border:1px solid var(--bd)}textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:inherit}.bar.ob{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.side{overflow-y:auto}@media(max-width:600px){.grid.stats{grid-template-columns:1fr 1fr}}</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style id="emx-type">
+:root{--fh:"Space Grotesk",system-ui,sans-serif;--fb:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{font:400 16px/1.6 var(--fb)}
+h1,h2,h3,.brand,.p>b,.steps b,.modal h2,.stat h2{font-family:var(--fh);font-weight:700;line-height:1.2;letter-spacing:-.015em;overflow-wrap:anywhere;text-wrap:balance}
+h1,.view h1{font-size:clamp(30px,3vw + 20px,42px)}
+h2{font-size:clamp(22px,1.5vw + 17px,28px)}
+h3,#lpt{font-size:clamp(22px,1.2vw + 18px,28px)}
+.hero h1{font-size:clamp(32px,3.5vw + 18px,44px)}
+.land h1{font-size:clamp(40px,6.5vw + 14px,74px);line-height:1.04;letter-spacing:-.03em}
+.land p,.hero p{font-size:clamp(16px,.6vw + 14px,19px)}
+.steps b{font-size:20px}
+.p>b{font-size:clamp(19px,.6vw + 17px,22px)}
+.p h3{font-size:clamp(25px,1vw + 22px,29px);white-space:nowrap}
+.p .cl{font-weight:400}
+.sm,.pill,.foot{font-size:13.5px}
+label{font-size:14px}
+input,select,textarea{font:500 16px/1.5 var(--fb)}
+button{font-family:var(--fb);font-size:15px;font-weight:600}
+.nav a{font-size:16px}.nav a.on{font-weight:800}.nav small{font-size:12px;font-weight:700}
+.brand{font-size:18px;letter-spacing:.08em}
+.stat h2{font-size:clamp(32px,2vw + 26px,40px);font-variant-numeric:tabular-nums}
+.stat .muted{font-size:14px;font-weight:500}
+.item b,.modal .row b,.ci b{font-size:17px;font-weight:700}
+.toast{font-size:15px;font-weight:600}.empty{font-size:16px;font-weight:500}
+</style>
 </head>
 <body>
 <div id="app"><div class="pub"><header class="pubtop"><div class="brand"><b>E</b>EMMANEX</div><div class="row"><button class="ghost" id="theme" data-act="theme" aria-label="Toggle theme"></button><button class="alt" data-go="login">Sign in</button><button data-go="register">Register</button></div></header><section class="land"><h1>Shop on EMMANEX</h1><p>Browse the marketplace, pay by bank transfer and track every order in one dashboard.</p><div class="row"><button data-go="register">Create account</button><button class="alt" data-act="browse">Browse products</button></div></section><ol class="steps"><li><b>Create an account</b><span class="muted">Register with your name, username and email.</span></li><li><b>Pay by bank transfer</b><span class="muted">Check out, send the transfer and upload your receipt.</span></li><li><b>Track your order</b><span class="muted">We confirm your payment, then process your order.</span></li></ol><h2 id="lpt">Available now</h2><div class="grid" id="lp"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><footer class="foot muted sm">© 2026 EMMANEX</footer></div></div>
