@@ -222,5 +222,50 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-a="stk"],[
   else run(()=>g(sb.rpc("adjust_stock",{p_id:t.dataset.id,p_delta:Number(t.dataset.n)})),"Stock updated")});
 if(S.D&&S.page==="Products")route();
 </script>
+<script>
+/* Digital Inventory */
+(()=>{
+const NAME="Digital Inventory";PAGES.splice(PAGES.indexOf("Inventory")+1,0,NAME);
+const D={data:null,err:"",q:"",f:"all",file:null};
+const api=async body=>{const{data,error}=await sb.functions.invoke("digital-inventory",{body});if(error){let m=error.message;try{m=(await error.context.json()).error||m}catch(e){}throw new Error(m)}return data};
+async function load(){D.busy=true;D.err="";try{const[s,dp,w]=await Promise.all([api({action:"stats"}),g(sb.from("digital_products").select("*")),g(sb.from("item_deliveries").select("*").eq("status","awaiting"))]);D.data={s,dp,w}}catch(e){D.err=e.message}D.busy=false;if(S.page===NAME)route()}
+const info=p=>{const d=D.data.dp.find(x=>x.product_id===p.id),c=D.data.s.products[p.id]||{total:0,available:0,assigned:0};return{d,c,low:d&&c.available>0&&c.available<=d.low_stock_at,out:d&&!c.available}};
+const btn=(a,id,l)=>`<button class="a" data-a="${a}" data-id="${id}">${l}</button>`;
+function rows(){return S.D.pd.filter(p=>{const i=info(p);return p.name.toLowerCase().includes(D.q.toLowerCase())&&({all:true,digital:!!i.d,low:i.low,out:i.out})[D.f]}).map(p=>{const i=info(p);
+return `<div class="cd">${p.image?`<img src="${esc(pimg(p))}" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:8px">`:""}<b>${esc(p.name)}</b> <span class="mu">${esc(p.categories?.name||"No category")}</span><br>${i.d?`<span class="mu">${esc(i.d.fields.join(", "))}</span><br>Total ${i.c.total} · Available ${i.c.available} · Assigned ${i.c.assigned}${i.out?" · <b>Out of stock</b>":i.low?" · <b>Low stock</b>":""}<br>${btn("diAdd",p.id,"Add credential")}${btn("diImp",p.id,"Bulk upload")}${btn("diView",p.id,"View")}${btn("diFmt",p.id,"Format")}`:btn("diFmt",p.id,"Set up digital delivery")}</div>`}).join("")||'<div class="cd">No products match.</div>'}
+P[NAME]=()=>{if(D.err)return `<div class="cd">${esc(D.err)}<button data-a="diLoad">Retry</button></div>`;if(!D.data){if(!D.busy)load();return '<div class="cd">Loading…</div>'}
+const all=S.D.pd.map(info).filter(i=>i.d),n=k=>sum(all,i=>i.c[k]);
+return `<div class="gr">${stat("Total credentials",n("total"))}${stat("Available",n("available"))}${stat("Assigned",n("assigned"))}${stat("Sold today (UTC)",D.data.s.soldToday)}${stat("Products running low",all.filter(i=>i.low).length)}${stat("Products with none",all.filter(i=>i.out).length)}</div>
+${D.data.w.length?`<div class="cd"><b>Paid orders awaiting delivery</b>${D.data.w.map(w=>`<div class="rw">#${esc(w.order_id.slice(0,8))} · ${esc(S.D.pd.find(p=>p.id===w.product_id)?.name)} × ${w.quantity} ${btn("diRetry",w.order_id,"Retry")}</div>`).join("")}</div>`:""}
+<div class="pf"><input data-dm="q" placeholder="Search products" value="${esc(D.q)}"><select data-dm="f">${[["all","All products"],["digital","Digital only"],["low","Low stock"],["out","Out of stock"]].map(([v,l])=>`<option value="${v}" ${D.f===v?"selected":""}>${l}</option>`).join("")}</select><button class="a" data-a="diCsv">Export report</button><button class="a" data-a="diLoad">Refresh</button></div><div class="gr" id="dil">${rows()}</div>`};
+const fields=id=>D.data.dp.find(x=>x.product_id===id).fields;
+const save=(name,text)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=name;a.click()};
+const cell=v=>`"${String(v).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')}"`;
+const xlsx=()=>window.XLSX||new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";s.onload=ok;s.onerror=()=>no(new Error("Could not load the file reader"));document.head.append(s)});
+const PRESETS=["username,password","email,password","pin,activation_code","license_key","account_username,password","login_url,username,password"];
+async function view(id,status=""){try{const{rows}=await api({action:"list",product_id:id,status});modal(`<h3>Credentials (values stay encrypted)</h3><select data-dm="st" data-id="${id}">${["","available","assigned","quarantined","revoked"].map(v=>`<option value="${v}" ${v===status?"selected":""}>${v||"All statuses"}</option>`).join("")}</select>${rows.map(r=>{const o=[r.credential_deliveries].flat()[0];return `<div class="rw">${r.id.slice(0,8)} · ${r.status} · ${dy(r.created_at)}${o?" · order #"+o.order_id.slice(0,8):""}${r.status==="assigned"?"":(r.status==="available"?btn("diQ",r.id+"|"+id,"Quarantine"):btn("diOk",r.id+"|"+id,"Restore"))+(r.status==="revoked"?"":btn("diX",r.id+"|"+id,"Revoke"))}</div>`}).join("")||"<p>None.</p>"}`)}catch(e){toast(e.message,"bad")}}
+const setStatus=status=>async v=>{const[id,pid]=v.split("|");try{await api({action:"status",id,status});await view(pid);load()}catch(e){toast(e.message,"bad")}};
+Object.assign(A,{diLoad:()=>{D.data=null;D.err="";load();route()},diView:id=>view(id),diQ:setStatus("quarantined"),diOk:setStatus("available"),diX:v=>confirm("Revoke this credential?")&&setStatus("revoked")(v),
+diRetry:async id=>{try{await g(sb.rpc("admin_retry_delivery",{p_order:id}));await load();toast(D.data.w.some(w=>w.order_id===id)?"Still not enough credentials":"Delivered")}catch(e){toast(e.message,"bad")}},
+diCsv:()=>save("digital-inventory.csv",["product,total,available,assigned",...S.D.pd.map(p=>({p,i:info(p)})).filter(x=>x.i.d).map(({p,i})=>[p.name,i.c.total,i.c.available,i.c.assigned].map(cell).join(","))].join("\n")),
+diFmt:id=>{const d=D.data.dp.find(x=>x.product_id===id);modal(`<h3>Delivery format</h3>${d?"":"<p><b>Stock becomes the number of unused credentials, so it shows 0 until you upload some.</b></p>"}<form data-di="fmt" data-id="${id}"><label>Fields, comma separated<input name="fields" list="dip" required value="${esc(d?.fields.join(",")||PRESETS[0])}" ${info({id}).c.total?"readonly":""}></label><datalist id="dip">${PRESETS.map(x=>`<option value="${x}">`).join("")}</datalist><label>Low stock at<input name="low" type="number" min="0" value="${d?.low_stock_at??5}"></label><button>Save</button></form>`)},
+diAdd:id=>modal(`<h3>Add credential</h3><form data-di="add" data-id="${id}" autocomplete="off">${fields(id).map((f,i)=>`<label>${esc(f)}<input name="f${i}" required autocomplete="off"></label>`).join("")}<label>Activation instructions (optional)<input name="instructions"></label><label>Expires (optional)<input name="expires_at" type="date"></label><button>Save</button></form>`),
+diImp:id=>{D.file=null;modal(`<h3>Bulk upload (CSV or XLSX)</h3>${btn("diTpl",id,"Download sample template")}<input type="file" accept=".csv,.xlsx" data-dm="file" data-id="${id}"><div id="dim"></div>`)},
+diTpl:id=>save("template.csv",[...fields(id),"instructions"].join(",")+"\n")});
+document.addEventListener("input",e=>{if(e.target.dataset.dm==="q"){D.q=e.target.value;$("#dil").innerHTML=rows()}});
+document.addEventListener("change",async e=>{const t=e.target,m=t.dataset.dm;if(m==="f"){D.f=t.value;$("#dil").innerHTML=rows()}if(m==="st")view(t.dataset.id,t.value);
+if(m==="file"&&t.files[0])try{await xlsx();const f=t.files[0],wb=/csv$/i.test(f.name)?XLSX.read(await f.text(),{type:"string",raw:true}):XLSX.read(await f.arrayBuffer());
+const all=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""}).filter(r=>r.some(x=>x!==""));const[head,...body]=all;if(!body?.length)throw new Error("The file has no rows");D.file={body};const id=t.dataset.id;
+$("#dim").innerHTML=`<form data-di="imp" data-id="${id}">${[...fields(id),"instructions"].map((f,i)=>`<label>${esc(f)} column<select name="m${i}"><option value="">Not in file</option>${head.map((h,j)=>`<option value="${j}" ${String(h).trim().toLowerCase()===f.toLowerCase()?"selected":""}>${esc(h)}</option>`).join("")}</select></label>`).join("")}<p class="mu">${body.length} rows. First 3:</p><div style="overflow:auto">${[head,...body.slice(0,3)].map(r=>`<div class="mu">${r.map(esc).join(" | ")}</div>`).join("")}</div><button>Import</button></form>`}catch(err){toast(err.message,"bad")}});
+document.addEventListener("submit",async e=>{const f=e.target,kind=f.dataset.di;if(!kind)return;e.preventDefault();const b=f.querySelector("button");if(b.disabled)return;b.disabled=true;const id=f.dataset.id,v=Object.fromEntries(new FormData(f));
+try{if(kind==="fmt"){const list=[...new Set(v.fields.split(",").map(x=>x.trim()).filter(Boolean))];if(!list.length)throw new Error("Add at least one field");await g(sb.from("digital_products").upsert({product_id:id,fields:list,low_stock_at:Number(v.low)}));$("#md").remove();toast("Saved")}
+else{const names=fields(id),make=(get,extra)=>({values:Object.fromEntries(names.map((n,i)=>[n,get(i)])),...extra});
+const list=kind==="add"?[make(i=>v["f"+i],{instructions:v.instructions,expires_at:v.expires_at})]:D.file.body.map(r=>{const col=i=>v["m"+i]===""?"":r[v["m"+i]];return make(col,{instructions:col(names.length)})});
+const t={added:0,duplicate:[],invalid:[],failed:[]};for(let i=0;i<list.length;i+=100){b.textContent=`Saving ${i+1} of ${list.length}…`;const r=await api({action:"add",product_id:id,rows:list.slice(i,i+100)});t.added+=r.added;for(const k of["duplicate","invalid","failed"])t[k].push(...r[k].map(n=>n+i+2))}
+D.file=null;const line=(l,a)=>a.length?`<p>${l}: ${a.length}${kind==="imp"?` (file rows ${a.join(", ")})`:""}</p>`:"";modal(`<h3>Upload result</h3><p>Added: ${t.added}</p>${line("Duplicates skipped",t.duplicate)}${line("Invalid (missing values)",t.invalid)}${line("Failed",t.failed)}`)}
+await reload();await load()}catch(err){toast(err.message,"bad");b.disabled=false;b.textContent=kind==="imp"?"Import":"Save"}});
+if($("#sd")){shell();route()} // in case the page loaded before this script
+})();
+</script>
 </body>
 </html>
