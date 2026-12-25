@@ -650,5 +650,26 @@ new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,at
 addEventListener("focusin",sync);addEventListener("focusout",()=>setTimeout(sync,0));sync();
 })();
 </script>
+<script id="emx-vault">
+/* My Digital Vault: credentials are held in memory only */
+(()=>{
+const V={uid:null,items:null,err:"",busy:false,show:{},order:""};
+NAV.splice(NAV.findIndex(n=>n[0]==="orders")+1,0,["vault","My Digital Vault","box"]);TITLES.vault="My Digital Vault";
+const L={username:"Username / Email",password:"Password",login_url:"Login URL",pin:"PIN / Activation code",info:"Additional information",instructions:"Special instructions",expires_at:"Expires"};
+async function load(){V.busy=true;V.err="";try{const{data,error}=await sb.functions.invoke("digital-inventory",{body:{action:"mine"}});if(error){let m=error.message;try{m=(await error.context.json()).error||m}catch(e){}throw new Error(m)}V.items=data.items}catch(e){V.err=e.message}V.busy=false;if(S.view==="vault")show()}
+const fields=c=>Object.keys(L).filter(k=>c[k]).map(k=>[k,k==="expires_at"?c[k].slice(0,10):c[k]]);
+const text=c=>fields(c).map(([k,v])=>`${L[k]}: ${v}`).join("\n");
+VIEWS.vault=()=>{if(V.uid!==S.user.id){V.uid=S.user.id;V.items=null;V.err="";V.show={};V.order=""}
+ if(V.err)return `<h1>My Digital Vault</h1><div class="card empty">${esc(V.err)}<button data-act="vReload">Try again</button></div>`;
+ if(!V.items){if(!V.busy)load();return '<h1>My Digital Vault</h1><div class="skel"></div>'}
+ const list=V.items.map((it,n)=>[it,n]).filter(([it])=>!V.order||it.order_id===V.order);
+ return `<h1>My Digital Vault</h1>${V.order?'<button class="alt" data-act="vAll">Show all purchases</button>':""}<button class="alt" data-act="vReload">Refresh</button>${list.map(([it,n])=>`<div class="card"><h3>${esc(it.products?.name||"Product")}</h3><p class="muted">Order #${esc(it.order_id.slice(0,8))} · ${day(it.orders.created_at)} · Qty ${it.quantity} · Payment confirmed</p>${it.status!=="delivered"?'<p><b>Payment successful: delivery pending.</b> Your product is awaiting fulfilment.</p><button class="alt" data-go="support">Contact support</button>':it.credentials.map((c,i)=>`<div class="card"><b>Account ${i+1}</b>${fields(c).map(([k,v])=>`<div class="row"><span style="flex:1;min-width:0;overflow-wrap:anywhere"><span class="muted sm">${L[k]}</span><br>${k==="password"&&!V.show[n+"."+i]?"••••••••":esc(v)}</span>${k==="password"?`<button class="alt" data-act="vEye" data-id="${n}.${i}">${V.show[n+"."+i]?"Hide":"Show"}</button>`:""}<button class="alt" data-act="vCopy" data-id="${n}.${i}.${k}">Copy</button></div>`).join("")}<button data-act="vCopy" data-id="${n}.${i}">Copy account ${i+1}</button></div>`).join("")+(it.credentials.length>1?`<button data-act="vCopy" data-id="${n}">Copy all</button>`:"")}</div>`).join("")||'<div class="card empty">No digital purchases yet. They appear here once payment is confirmed.</div>'}`};
+Object.assign(ACT,{vReload:()=>{V.items=null;V.err="";show()},vAll:()=>{V.order="";show()},vEye:k=>{V.show[k]=!V.show[k];show()},
+vCopy:async id=>{const[n,i,k]=id.split("."),list=V.items[n].credentials;const value=i===undefined?list.map(text).join("\n\n"):k?fields(list[i]).find(f=>f[0]===k)[1]:text(list[i]);try{await navigator.clipboard.writeText(value);toast("Copied","ok")}catch(e){toast("Could not copy","bad")}},
+vOpen:id=>{V.order=id;V.items=null;closeModal();location.hash="vault"}});
+const order0=ACT.order;ACT.order=id=>{order0(id);const o=S.data.orders.find(x=>x.id===id);if(o.payment_status==="paid")$("#modal .card").insertAdjacentHTML("beforeend",`<button data-act="vOpen" data-id="${esc(id)}">View digital credentials</button>`)};
+if($("#view")){shell();show()}
+})();
+</script>
 </body>
 </html>
