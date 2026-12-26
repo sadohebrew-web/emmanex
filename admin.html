@@ -275,5 +275,33 @@ await reload();await load()}catch(err){toast(err.message,"bad");b.disabled=false
 if($("#sd")){shell();route()} // in case the page loaded before this script
 })();
 </script>
+<script id="emx-announce">
+(()=>{
+const NAME="Notifications & Announcements";PAGES.push(NAME);
+const N={list:null,stats:{},err:"",type:"",date:"",sel:new Map()};
+const TYPES=["General Announcement","New Product Available","Product Promotion","Discount or Special Offer","Important Information","Maintenance Notice","Order Update","Payment Update","Account Notification"];
+const AUD={all:"All customers",selected:"Selected customers",product:"Buyers of a product",ordered:"Customers with orders",not_ordered:"Customers without orders"};
+const opt=(list,v)=>list.map(([k,l])=>`<option value="${esc(k)}" ${k===v?"selected":""}>${esc(l)}</option>`).join("");
+async function load(){N.busy=true;N.err="";try{const[l,s]=await Promise.all([g(sb.from("announcements").select("*").order("created_at",{ascending:false})),g(sb.rpc("announcement_stats"))]);N.list=l;N.stats=Object.fromEntries(s.map(x=>[x.announcement_id,x]))}catch(e){N.err=e.message}N.busy=false;if(S.page===NAME)route()}
+P[NAME]=()=>{if(N.err)return `<div class="cd">${esc(N.err)}<button data-a="naLoad">Retry</button></div>`;if(!N.list){if(!N.busy)load();return '<div class="cd">Loading…</div>'}
+const l=N.list.filter(a=>(!N.type||a.type===N.type)&&(!N.date||(a.published_at||a.created_at).startsWith(N.date)));
+return `<div class="pf"><button class="a" data-a="naEdit" data-id="">+ New notification</button><select data-nm="type">${opt([["","All types"],...TYPES.map(t=>[t,t])],N.type)}</select><input type="date" data-nm="date" value="${N.date}"><button class="a" data-a="naLoad">Refresh</button></div>${l.map(a=>{const s=N.stats[a.id]||{sent:0,read_count:0};return `<div class="cd"><b>${esc(a.title)}</b><br><span class="mu">${esc(a.type)} · ${AUD[a.audience]} · ${a.status}${a.published_at?" · "+new Date(a.published_at).toLocaleString():""}</span><br>Recipients ${s.sent} · Read ${s.read_count} · Unread ${s.sent-s.read_count}<br><button class="a" data-a="naEdit" data-id="${a.id}">Edit</button>${a.status==="draft"?`<button class="a" data-a="naPub" data-id="${a.id}">Publish</button>`:""}<button class="a" data-a="naDel" data-id="${a.id}">Delete</button></div>`}).join("")||'<div class="cd">No announcements yet.</div>'}`};
+const chips=()=>[...N.sel].map(([id,l])=>`<button type="button" class="a" data-a="naRemove" data-id="${id}">${esc(l)} ✕</button>`).join("");
+function edit(id){const a=N.list.find(x=>x.id===id)||{},sent=a.status==="published",prods=[["","None"],...S.D.pd.map(p=>[p.id,p.name])];
+N.sel=new Map((a.user_ids||[]).map(u=>[u,"Customer "+u.slice(0,8)]));
+modal(`<h3>${id?"Edit":"New"} notification</h3><form data-nf data-id="${id}"><label>Title<input name="title" required maxlength="150" value="${esc(a.title||"")}"></label><label>Message<textarea name="message" required maxlength="5000" rows="5" style="width:100%">${esc(a.message||"")}</textarea></label><label>Type<select name="type">${opt(TYPES.map(t=>[t,t]),a.type)}</select></label><label>Product link<select name="link_product_id">${opt(prods,a.link_product_id||"")}</select></label>${sent?"<p>Already sent, so the audience cannot change.</p><button>Save changes</button>":`<label>Audience<select name="audience">${opt(Object.entries(AUD),a.audience||"all")}</select></label><label>Product bought (for product buyers)<select name="product_id">${opt(prods,a.product_id||"")}</select></label><label>Find customers (for selected)<input data-nm="find" placeholder="Name or email"></label><div id="nar"></div><div id="nac">${chips()}</div><button name="go" value="draft">Save draft</button><button name="go" value="publish">Publish now</button>`}</form>`)}
+async function publish(id){const n=await g(sb.rpc("publish_announcement",{p_id:id}));toast("Sent to "+n+" customer(s)")}
+Object.assign(A,{naLoad:()=>{N.list=null;N.err="";route()},naEdit:edit,
+naPub:async id=>{if(!confirm("Send this to its audience now?"))return;try{await publish(id)}catch(e){toast(e.message,"bad")}load()},
+naDel:async id=>{if(!confirm("Delete this? Customers will no longer see it."))return;try{await g(sb.from("announcements").delete().eq("id",id))}catch(e){toast(e.message,"bad")}load()},
+naPick:v=>{const[id,l]=v.split("|");N.sel.set(id,l);$("#nac").innerHTML=chips()},naRemove:id=>{N.sel.delete(id);$("#nac").innerHTML=chips()}});
+document.addEventListener("change",e=>{const m=e.target.dataset.nm;if(m==="type"||m==="date"){N[m]=e.target.value;route()}});
+let t;document.addEventListener("input",e=>{if(e.target.dataset.nm!=="find")return;clearTimeout(t);const q=e.target.value.trim();t=setTimeout(async()=>{try{const r=q.length<2?[]:await g(sb.rpc("admin_customers",{p_search:q}));$("#nar").innerHTML=r.map(c=>`<button type="button" class="a" data-a="naPick" data-id="${c.id}|${esc((c.full_name||c.email).replace(/\|/g," "))}">+ ${esc(c.full_name||"")} ${esc(c.email)}</button>`).join("")}catch(x){toast(x.message,"bad")}},300)});
+document.addEventListener("submit",async e=>{const f=e.target;if(!f.hasAttribute("data-nf"))return;e.preventDefault();const bs=[...f.querySelectorAll("button:not([type=button])")];if(bs[0].disabled)return;const go=e.submitter?.value,v=Object.fromEntries(new FormData(f));delete v.go;let id=f.dataset.id;
+for(const k of["link_product_id","product_id"])if(k in v)v[k]=v[k]||null;if("audience" in v){v.user_ids=[...N.sel.keys()];if(v.audience==="selected"&&!v.user_ids.length)return toast("Pick at least one customer","bad");if(v.audience==="product"&&!v.product_id)return toast("Choose the product bought","bad")}
+bs.forEach(b=>b.disabled=true);try{if(id)await g(sb.from("announcements").update(v).eq("id",id));else{id=(await g(sb.from("announcements").insert(v).select().single())).id;f.dataset.id=id}if(go==="publish")await publish(id);else toast("Saved");$("#md").remove();load()}catch(x){toast(x.message,"bad");bs.forEach(b=>b.disabled=false);load()}});
+if($("#sd")){shell();route()}
+})();
+</script>
 </body>
 </html>

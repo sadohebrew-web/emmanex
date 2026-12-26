@@ -671,5 +671,30 @@ const order0=ACT.order;ACT.order=id=>{order0(id);const o=S.data.orders.find(x=>x
 if($("#view")){shell();show()}
 })();
 </script>
+<script id="emx-notes">
+/* notification centre + live delivery */
+(()=>{
+const icon=t=>({"New Product Available":"🆕","Product Promotion":"📣","Discount or Special Offer":"🏷️","Important Information":"❗","Maintenance Notice":"🛠️","Order Update":"📦","Payment Update":"💳","Account Notification":"👤"}[t]||"🔔");
+let filter="all";
+const trim=()=>S.data.notifications=S.data.notifications.filter(n=>!n.dismissed);
+const load0=load;load=async function(){await load0();trim()};
+notesUI=function(){const all=S.data.notifications,l=all.filter(n=>filter==="all"||(filter==="read")===!!n.read);
+modal(`<div class="row"><h2>Notifications</h2><button class="alt" data-act="close">Close</button></div><div class="row">${["all","unread","read"].map(f=>`<button class="${f===filter?"":"alt"}" data-act="nFilter" data-id="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join("")}${all.some(n=>!n.read)?'<button class="alt" data-act="readAll">Mark all as read</button>':""}</div>${S.err?.notes?'<div class="empty">Could not load notifications.</div>':l.map(n=>`<div class="item"><span style="flex:1;min-width:0">${n.read?"":"● "}${icon(n.type)} <b>${esc(n.title||n.message)}</b><br><span class="muted sm">${esc(new Date(n.created_at).toLocaleString())}</span></span><button class="alt" data-act="nOpen" data-id="${esc(n.id)}">Open</button></div>`).join("")||'<div class="empty">Nothing here yet.</div>'}`)};
+const find=id=>S.data.notifications.find(n=>String(n.id)===id);
+const redraw=()=>{shell();show()};
+Object.assign(ACT,{notes:()=>notesUI(),nFilter:f=>{filter=f;notesUI()},
+nOpen:async id=>{const n=find(id);if(!n)return;const p=S.data.products.find(x=>x.id===n.link_product_id);
+modal(`<div class="row"><button class="alt" data-act="notes">Back</button><button class="alt" data-act="close">Close</button></div><h2>${icon(n.type)} ${esc(n.title||"Notification")}</h2><p class="muted sm">${esc(n.type||"")} ${esc(new Date(n.created_at).toLocaleString())}</p><p style="white-space:pre-wrap">${esc(n.message)}</p>${p?`<button data-act="product" data-id="${esc(p.id)}">View ${esc(p.name)}</button>`:n.link_product_id?"<p class='muted'>This product is no longer available.</p>":""}<button class="alt" data-act="nDismiss" data-id="${esc(id)}">Delete</button>`);
+if(!n.read)try{await q(sb.from("notifications").update({read:true}).eq("id",id));n.read=true;shell()}catch(e){toast(e.message,"bad")}},
+nDismiss:async id=>{try{await q(sb.from("notifications").update({dismissed:true}).eq("id",id));find(id).dismissed=true;trim();redraw();notesUI()}catch(e){toast(e.message,"bad")}}});
+/* live updates, with a refresh when the tab is reopened */
+let channel,uid,timer;
+async function pull(){if(!S.data||!S.user)return;try{S.data.notifications=await q(sb.from("notifications").select("*").eq("user_id",S.user.id).order("created_at",{ascending:false}).limit(100));trim();
+if(!$("#modal")&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))redraw()}catch(e){console.error(e)}}
+setInterval(()=>{const now=S.user?.id||null;if(now===uid||!sb)return;uid=now;if(channel)sb.removeChannel(channel);channel=null;
+if(now)channel=sb.channel("notes-"+now).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+now},()=>{clearTimeout(timer);timer=setTimeout(pull,500)}).subscribe()},1500);
+document.addEventListener("visibilitychange",()=>document.hidden||pull());
+})();
+</script>
 </body>
 </html>
