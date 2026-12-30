@@ -47,6 +47,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--bd);vertical-align:middle}
 .pf{display:flex;flex-wrap:wrap;gap:8px}.pf>*{flex:1 1 140px;min-width:0}
 #md{overflow-y:auto}#md>.cd{max-height:90vh;overflow-y:auto}
 </style>
+<style>.nb{float:right;min-width:20px;padding:0 6px;border-radius:10px;background:#e5484d;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}[data-a="menu"].has-nb::after{content:"";display:inline-block;width:8px;height:8px;margin-left:4px;border-radius:50%;background:#e5484d;vertical-align:top}</style>
 </head>
 <body><div id="app"><div class="vw"><div class="sk"></div><div class="sk"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -143,8 +144,33 @@ Reports(x){const R={customers:x.C,orders:S.D.or.map(o=>({id:o.id,customer:x.nm[o
 function shell(){
   $("#app").innerHTML=`<div class="shell"><aside class="sd" id="sd"><div class="lg"><b>E</b>EMMANEX<i>ADMIN</i></div><nav>${PAGES.map(p=>`<a data-p="${p}">${p}</a>`).join("")}<a class="out" data-a="out">Logout</a></nav></aside><div class="scrim" id="sc"></div><div><header class="tp"><button class="g bg" data-a="menu">☰</button><h1 id="ttl"></h1><span class="mu" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw">${esc(S.me.email)}</span><button class="a" data-a="refresh">Refresh</button><button class="d" data-a="out">Logout</button></header><main class="vw" id="vw"></main></div></div>`;
 }
-function route(){const h=decodeURIComponent(location.hash.slice(1));S.page=PAGES.includes(h)?h:"Overview";$("#ttl").textContent=S.page;$("#vw").innerHTML=P[S.page](X());document.querySelectorAll("[data-p]").forEach(a=>a.classList.toggle("on",a.dataset.p===S.page));$("#sd").classList.remove("open");$("#sc").classList.remove("open")}
+function route(){const h=decodeURIComponent(location.hash.slice(1));S.page=PAGES.includes(h)?h:"Overview";$("#ttl").textContent=S.page;$("#vw").innerHTML=P[S.page](X());document.querySelectorAll("[data-p]").forEach(a=>a.classList.toggle("on",a.dataset.p===S.page));$("#sd").classList.remove("open");$("#sc").classList.remove("open");badges()}
 addEventListener("hashchange",()=>S.D&&route());
+
+/* ---------- menu counts ---------- */
+async function badges(){
+  const count=(t,cols="*")=>sb.from(t).select(cols,{count:"exact",head:true}),shut="(closed,resolved,rejected,cancelled,refunded)";
+  const list=[
+    ["Orders",count("orders").eq("payment_status","pending").not("status","in","(cancelled,refunded)")],
+    ["Digital Inventory",count("item_deliveries","order_id,orders!inner(status)").eq("status","awaiting").not("orders.status","in","(cancelled,refunded)")],
+    ["Support Tickets",count("support_tickets").not("status","in",shut)],
+    ["Disputes",count("disputes").not("status","in",shut)],
+    ["Inventory",count("products").eq("active",true).lte("stock",0)]
+  ];
+  await Promise.all(list.map(async([page,query])=>{
+    const{count:n,error}=await query,a=document.querySelector(`[data-p="${page}"]`);
+    if(error||!a)return;
+    let b=a.querySelector(".nb");
+    if(!n){b?.remove();return}
+    if(!b){b=document.createElement("span");b.className="nb";a.appendChild(b)}
+    b.textContent=n>99?"99+":n;
+  }));
+  const menu=document.querySelector('[data-a="menu"]');
+  if(menu)menu.classList.toggle("has-nb",!!document.querySelector('[data-p] .nb'));
+}
+setInterval(()=>S.D&&!document.hidden&&badges(),30000);
+addEventListener("visibilitychange",()=>S.D&&!document.hidden&&badges());
+addEventListener("click",e=>{if(e.target.closest("[data-p]")?.querySelector(".nb")&&!S.busy)reload()});
 
 /* ---------- actions ---------- */
 const pd=id=>S.D.pd.find(p=>p.id===id),upd=(t,v,id)=>g(sb.from(t).update(v).eq("id",id));
